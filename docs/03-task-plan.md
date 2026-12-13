@@ -15,9 +15,9 @@
 | **Task ID** | P1-1 |
 | **Objective** | Initialize Vite project with React 18 + TypeScript template, install Framer Motion. **Must not overwrite existing project documentation** |
 | **Files involved** | `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `src/main.tsx` |
-| **Work** | **Before initialization**: confirm `AGENTS.md` and `docs/` directory exist and record their paths. `npm create vite@latest . -- --template react-ts` → **stop if Vite prompts to overwrite existing files — answer NO or use `--force` flag only after manually verifying no doc files will be touched** → `npm install` → `npm install framer-motion` → verify dev server starts on `http://localhost:5173` → check `package.json` confirms `react` and `react-dom` both resolve to version `^18.x` |
+| **Work** | **Before initialization**: list current directory contents. Confirm `AGENTS.md` and `docs/` exist. If either is missing, **STOP — this task cannot proceed without project documentation**. Run `npm create vite@latest . -- --template react-ts`. Monitor Vite's interactive prompts: **(a) If Vite offers "Ignore files and continue" — only select this option after manually listing the files Vite would keep and confirming `AGENTS.md` and `docs/` are all preserved; (b) If Vite proposes to delete, overwrite, or clean any existing files — select "Cancel" / "Abort" immediately and stop; (c) Do NOT use `--force`. Do NOT overwrite or delete `AGENTS.md` or any file under `docs/`**. After successful scaffold: `npm install` → **`npm install react@18 react-dom@18 @types/react@18 @types/react-dom@18`** → verify `package.json` shows all four at version `18.x` or `^18.x` → `npm install framer-motion` → verify dev server starts on `http://localhost:5173` |
 | **Prereqs** | None |
-| **Acceptance** | `npm run dev` starts without error; browser shows default Vite landing page with no TS errors in console; `package.json` dependencies show `"react": "^18.x"` and `"react-dom": "^18.x"`; `AGENTS.md` and all files in `docs/` remain untouched (verify with `git diff` or file timestamps) |
+| **Acceptance** | `npm run dev` starts without error; browser shows default Vite landing page with no TS errors in console; `package.json` dependencies show `react`, `react-dom`, `@types/react`, `@types/react-dom` all at version `^18.x` (Vite may default React 18 template to `^18.3.1`, which is fine); `AGENTS.md` and all files under `docs/` remain untouched (verify with `git diff` or file timestamps — zero diff on doc files) |
 
 ### P1-2: Project Directory Structure
 
@@ -47,11 +47,11 @@
 | Field | Content |
 |-------|---------|
 | **Task ID** | P1-4 |
-| **Objective** | Install Vitest and configure the test runner. **Only Vitest — no additional test libraries unless explicitly needed** |
-| **Files involved** | `package.json` (add `vitest` + `@testing-library/react` + `jsdom` as devDependencies), `vite.config.ts` (add `test` block), `src/__tests__/smoke.test.ts` (minimal test file) |
-| **Work** | `npm install -D vitest @testing-library/react jsdom` → add `"test": "vitest run"` script to `package.json` → in `vite.config.ts`, add `test: { environment: 'jsdom', globals: true, setupFiles: [] }` → create a single minimal test file:<br>`// src/__tests__/smoke.test.ts`<br>`import { describe, it, expect } from 'vitest'`<br>`describe('smoke', () => { it('1 + 1 = 2', () => { expect(1 + 1).toBe(2) }) })` |
+| **Objective** | Install Vitest and configure the test runner. **Only Vitest — no DOM testing libraries needed for pure utility tests** |
+| **Files involved** | `package.json` (add `vitest` as devDependency), `vite.config.ts` (add typed `test` block), `src/__tests__/smoke.test.ts` (minimal test file) |
+| **Work** | `npm install -D vitest` (**only vitest — no jsdom, no @testing-library/react. Default node environment is sufficient for sort/randomize pure function tests**) → add `"test": "vitest run"` script to `package.json` → in `vite.config.ts`, replace any existing `export default` with:<br>`import { defineConfig } from 'vitest/config'`<br><br>`export default defineConfig({`<br>`  // ... keep all existing Vite options (plugins, server, build, etc.) ...`<br>`  test: {`<br>`    environment: 'node',`<br>`    globals: false`<br>`  }`<br>`})`<br>→ create a single minimal test file with **explicit imports** (no globals):<br>`// src/__tests__/smoke.test.ts`<br>`import { describe, it, expect } from 'vitest'`<br>`describe('smoke', () => { it('1 + 1 = 2', () => { expect(1 + 1).toBe(2) }) })` |
 | **Prereqs** | P1-1 |
-| **Acceptance** | `npm test` runs and exits with code 0; the smoke test passes; no extra test libraries installed (no Jest, no Playwright, no Cypress); `vitest.config.*` not needed — test config lives inside `vite.config.ts` |
+| **Acceptance** | `npm test` runs and exits with code 0; the smoke test passes; Vitest is the **only additional test-related dependency** added beyond Vite, TypeScript, and the project's existing dev dependencies. Specifically: no `jsdom`, no `@testing-library/react`, no `jest`, no `playwright`, no `cypress` appear anywhere in dependencies. `vite.config.ts` uses `defineConfig` from `vitest/config` and compiles cleanly with correct TypeScript types. All test files explicitly import `describe`, `it`, `expect` from `vitest` |
 
 ---
 
@@ -132,20 +132,35 @@
 | Field | Content |
 |-------|---------|
 | **Task ID** | P3-4 |
-| **Objective** | Write comprehensive tests for `randomizePoints()` including edge cases and fallback behavior |
+| **Objective** | Write comprehensive tests for `randomizePoints()` including edge cases, deterministic retry/fallback verification, and stress invariants |
 | **Files involved** | `src/utils/__tests__/pointAdjustment.test.ts` |
 | **Work** | Test cases:
-  1. **Random invariants** (stress, same as before): run 50 randomize calls, verify all 10 rows changed every time, no points < 0, no points exceed `MAX_SAFE_INTEGER`, all pass `Number.isSafeInteger`, output is new reference.
-  2. **Boundary: points = 0**: create a player with `points = 0`. Run randomize. New points must be ≥ 1 (not < 0), must be different from 0, must be safe integer.
-  3. **Boundary: points = Number.MAX_SAFE_INTEGER**: create a player with `points = Number.MAX_SAFE_INTEGER`. Run randomize. Result must differ from MAX (fallback path: MAX → MAX-1 is the only way since any positive delta would exceed safe integer range), must still be `Number.isSafeInteger`.
-  4. **Fallback trigger (mocked)**: mock `Math.random()` to always return values that produce deltas leaving `candidate === player.points` or `candidate < 0` for 100 consecutive calls. Verify:
-     - The first 100 attempts all fail the validation condition.
-     - After the 101st call (MAX_ATTEMPTS exhausted), fallback executes.
-     - Fallback produces a valid result (differs from input, ≥ 0, safe integer).
-  5. **Fallback only on exhaustion**: ensure fallback is NOT executed when any of the 100 attempts succeeds. Mock `Math.random()` to fail 99 times then succeed on the 100th. Verify fallback branch was never taken.
+
+  **Part A — Stress invariants (non-deterministic, but stable over many runs)**:
+  1. Run randomize 50 times. Each time verify: all 10 rows changed value, no points < 0, no points exceed `Number.MAX_SAFE_INTEGER`, all pass `Number.isSafeInteger`, output array is new reference.
+
+  **Part B — Boundary tests with mocked Math.random (deterministic, no flakiness)**:
+  2. **Boundary: points = 0** (Math.random mocked). Construct a scenario where the retry loop produces a valid positive delta on the first attempt. Verify new points ≥ 1, differs from 0, is safe integer. (Note: points = 0 can succeed via retry — fallback is not required here.)
+  3. **Boundary: points = Number.MAX_SAFE_INTEGER** (Math.random mocked). With points at MAX, any non-negative delta would produce `candidate > MAX` (unsafe), and delta = 0 produces `candidate === player.points`. Only negative deltas produce valid candidates. Mock Math.random to drive the retry loop through negative deltas. Verify a valid result is found within MAX_ATTEMPTS (negative path succeeds), result differs from MAX, is safe integer. (Note: fallback for MAX → MAX-1 is a safety net, but negative retry paths can and should succeed first.)
+
+  **Part C — Retry/fallback mechanism tests (fully deterministic via mocked Math.random, no spy needed)**:
+
+  **Isolation note**: Part A stress tests use the full 10-player array. Part C retry/fallback tests operate on a **single Player** passed to `randomizePoints` (or a 1-element array variant) to isolate one player's retry loop — this keeps the call-count assertions unambiguous.
+
+  Note: `fallback` is a conditional expression inside `randomizePoints()` — not a separately exported function. Do NOT require production code changes (e.g., extracting fallback into a testable function) just to test it. Verify behavior via mocked `Math.random()` call count and final output value.
+
+  4. **Fallback executes after exactly MAX_ATTEMPTS failed candidates**: Mock `Math.random()` to always produce deltas that fail validation (`candidate === player.points` or `candidate < 0` or `!Number.isSafeInteger(candidate)`). Verify:
+     - `Math.random()` is called **exactly 100 times** (MAX_ATTEMPTS), once per retry attempt.
+     - The final returned value equals the expected fallback result for that input (e.g., for a normal player it's `points + 1`; for `points === MAX_SAFE_INTEGER` it's `MAX - 1`).
+     - The final value is valid: differs from original, ≥ 0, safe integer.
+
+  5. **Fallback is NOT applied when retry succeeds on the 100th attempt**: Mock `Math.random()` to fail validation on the first 99 retries, then produce a valid candidate on the 100th. Verify:
+     - `Math.random()` is called **exactly 100 times**.
+     - The final returned value equals the 100th-attempt valid candidate (not the fallback value).
+     - This proves fallback was not used — the retry succeeded on the last allowed attempt.
  |
 | **Prereqs** | P1-4 (Vitest must be configured first), P3-3 |
-| **Acceptance** | All tests pass; boundary tests cover both 0 and MAX_SAFE_INTEGER edges; fallback behavior verified via mocked Math.random (proves fallback runs exactly once after all retries fail, and never runs otherwise); AC-3, AC-14 requirements covered |
+| **Acceptance** | All tests pass deterministically (no flaky random-dependent assertions); Part A stress invariants hold across 50 consecutive randomize calls; Part B boundary tests are fully mocked and stable; Part C uses mocked `Math.random()` call counts to prove retry runs exactly MAX_ATTEMPTS when all fail (no spy on internal fallback expression), and final output proves fallback vs retry-succeed paths; AC-3, AC-14 requirements covered |
 
 ---
 
@@ -157,8 +172,8 @@
 |-------|---------|
 | **Task ID** | P4-1 |
 | **Objective** | Build and run an isolated prototype to determine the correct Framer Motion Hook combination for AN-1. **Gate**: all T-1 through T-7 must pass before proceeding to P6-AN-1 |
-| **Files involved** | `src/prototypes/AnimatedPointsPrototype.tsx` (temporary — delete after validation) |
-| **Work** | Build a minimal component: input field or buttons to change a `points` state variable; render the animated numeric display using a candidate Hook combination. Prototype must test `useSpring` behavior **before** it gets wired into `LeaderboardRow`. Suggested Hook combinations to try: (A) `useSpring(pointsProp)` directly, (B) `useMotionValue(pointsProp)` + `useSpring(mv)`, (C) `useSpring({ from: ..., to: ... })` pattern |
+| **Files involved** | `src/prototypes/AnimatedPointsPrototype.tsx` (temporary — P4-1 creates the `src/prototypes/` directory; P4-2 deletes both the file and the empty directory after validation) |
+| **Work** | First: create `src/prototypes/` directory if it does not exist (this is **temporary only** — prototypes are NOT part of the formal architecture directory structure in `02-architecture.md`). Then build a minimal component in `AnimatedPointsPrototype.tsx`: input field or buttons to change a `points` state variable; render the animated numeric display using a candidate Hook combination. Prototype must test `useSpring` behavior **before** it gets wired into `LeaderboardRow`. Suggested Hook combinations to try: (A) `useSpring(pointsProp)` directly, (B) `useMotionValue(pointsProp)` + `useSpring(mv)`, (C) `useSpring({ from: ..., to: ... })` pattern |
 | **Prereqs** | P1-3 (Framer Motion import confirmed working) |
 | **Acceptance** | Prototype component compiles and renders; developer runs manual test cases T-1 through T-7 below and records which Hook combination passes all 7 |
 
@@ -293,7 +308,7 @@
 | **Objective** | Implement `useAnimatedPoints` Hook with the Hook combination validated in P4-1 |
 | **Files involved** | `src/hooks/useAnimatedPoints.ts`, `src/components/LeaderboardRow.tsx` |
 | **Work** | - Hook accepts `points: number`. Returns a value (MotionValue or plain number) that LeaderboardRow uses for the points display.<br>- Use the exact Hook combination that passed all T-1..T-7 tests in P4-1.<br>- **All Motion Value writes (`.set()`, `.jump()`, `.start()`) must happen inside `useEffect`, never during render**.<br>- LeaderboardRow imports and calls `useAnimatedPoints(player.points)`.<br>- The Hook internally handles: mount behavior (no 0→N animation), increase → spring, decrease → instant, unchanged → no-op. LeaderboardRow just renders the returned value |
-| **Prereqs** | P4-1 (all 7 prototype tests passed — GATE), P6-1 |
+| **Prereqs** | P4-1 (all 7 prototype tests passed — GATE), P4-2 (prototype cleanup complete), P6-1 |
 | **Acceptance** | Every P4-1 test case T-1 through T-7 is satisfied in the production app. Specifically: (1) page load shows initial points directly, no 0→N animation, (2) Randomize where points increase → smooth upward spring animation, (3) Randomize where points decrease → instant snap, no downward animation, (4) Strict Mode enabled → no extra animations, no console errors. AC-5 satisfied |
 
 ---
@@ -308,7 +323,7 @@
 | **Objective** | Create global CSS with dark tech-style theme, CSS variables, base reset |
 | **Files involved** | `src/styles/global.css`, `src/main.tsx` (import global.css) |
 | **Work** | - CSS reset / normalize base.<br>- Dark background, high-contrast text.<br>- CSS variables for: `--color-bg`, `--color-surface`, `--color-text`, `--color-accent-gold`, `--color-accent-silver`, `--color-accent-bronze` (exact hex values are TBD-1 — use reasonable dark-theme defaults).<br>- **Do NOT** create `--breakpoint-mobile` — cannot use CSS variables in `@media` queries |
-| **Prereqs** | P1-2 |
+| **Prereqs** | P5-6 (static app integration must exist before styling can be meaningfully applied) |
 | **Acceptance** | `global.css` imported in main.tsx; page displays with dark background and readable text; no `--breakpoint-*` CSS variables |
 
 ### P7-2: Component Styles (Mobile-First Base)
@@ -344,9 +359,9 @@
 | **Task ID** | P8-1 |
 | **Objective** | Execute the complete acceptance criteria checklist from `docs/01-requirements.md` Section 7 |
 | **Files involved** | None — manual testing. Record results in task notes |
-| **Work** | Verify every AC-1 through AC-14 (and AC-15/AC-16 from architecture Section 13.2) in the running app. Check each: renders correctly, no console errors, animations play correctly, responsive at both breakpoints. Specifically verify: AC-1 (correct sort order), AC-2 (Top 3 distinct), AC-3 (Randomize changes all values), AC-4 (rank derived from points), AC-5 (AN-1 conditional), AC-6 (AN-2 position tracking), AC-7 (Reset restores), AC-8/9 (responsive), AC-10 (no persistence), AC-11 (no console errors), AC-12 (all avatars render), AC-13 (AN-3 entry), AC-14 (never < 0) |
-| **Prereqs** | P6-AN-1, P7-3 |
-| **Acceptance** | All acceptance criteria from requirements document pass without regression. No console errors at any point during testing |
+| **Work** | Verify **all acceptance criteria across both source documents**. AC-1 through AC-14 come from `docs/01-requirements.md` Section 7 (Criterion + How to Verify). AC-15 and AC-16 come from `docs/02-architecture.md` Section 7 (sort algorithm) + Section 13.2 (coverage) + Section 9.2 (AN-2 key placement). Do not mix source attribution.<br><br>**AC-1 through AC-14** (per Requirements Section 7, runtime verification):<br>AC-1 (correct sort order), AC-2 (Top 3 distinct), AC-3 (Randomize changes all values), AC-4 (rank derived from points), AC-5 (AN-1 conditional animation), AC-6 (AN-2 position tracking with `key={player.id}` + `motion.li layout`), AC-7 (Reset restores initial values), AC-8/9 (responsive breakpoint 768px), AC-10 (no persistence), AC-11 (no console errors), AC-12 (all 10 Players have avatar field), AC-13 (AN-3 sequential entry stagger), AC-14 (randomize never produces value < 0 — retry + fallback).<br><br>**AC-15 — Tie stability (per Architecture Section 7 sortByPoints pseudo-code + Section 13.2 coverage)**:<br>Architecture Section 7 defines: descending by `points`, stable tiebreaker by `Player.id` string lexicographic comparison (`if a.id < b.id → -1`). Section 14 Architecture Constraints (Cannot Change) confirms the same rule in its constraint table (Sort algorithm row), which in turn references Section 7 as source. Section 13.2 AC-15 coverage: "sortByPoints is a pure function → testable independently".<br>How to verify: Construct a test array with 3+ Players all having the same points value but IDs deliberately in non-lexicographic order (e.g., `['charlie', 'alice', 'bob']` all with `points = 50`). Call `sortByPoints` on this array **at least 5 times**. Verify every call returns tied players sorted by `player.id` ascending (e.g., `['alice', 'bob', 'charlie']`). Also verify the **input array was not mutated** — `sortByPoints` must be pure.<br><br>**AC-16 — Stable React keys (per Architecture Section 5.2 Leaderboard ownership + Section 9.2 AN-2 + Section 13.2 coverage)**:<br>Architecture Section 5.2: "Leaderboard owns the React key: `rows.map((player, i) => <LeaderboardRow key={player.id} ... />)`. Key is placed at the map site, not inside LeaderboardRow". Section 9.2: "Why Player.id as key? React must recognize the same DOM element between renders". Section 13.2 AC-16: "`key={player.id}` placed on LeaderboardRow by Leaderboard's `.map()`".<br>How to verify: Source code inspection — confirm `Leaderboard.tsx`'s `.map()` uses `key={player.id}` and `LeaderboardRow.tsx` never receives or renders a `key` prop. React DevTools — inspect rendered list's key values, confirm they match `player.id` strings, not array indices |
+| **Prereqs** | P6-AN-1, P6-2, P7-3 |
+| **Acceptance** | All AC-1 through AC-14 from Requirements Section 7 pass. AC-15 from Architecture Section 7 + 13.2 passes: tied-input sort returns Player.id ascending order across 5+ calls; input array is not mutated. AC-16 from Architecture Section 5.2 + 9.2 + 13.2 passes: `key={player.id}` placed at Leaderboard `.map()` site; React DevTools confirms keys match `player.id`. No console errors. No regressions |
 
 ### P8-2: Production Build Verification
 
@@ -391,14 +406,16 @@ P1-2 ──▶ P5-3
 
 P1-3 ──▶ P4-1 (Prototype Gate: ALL 7 tests must pass)
           │
-          └──▶ P4-2 (Cleanup)
+          └──▶ P4-2 (Cleanup — P6-AN-1 waits for this too)
 
 P5-6 ──▶ P6-1 (AN-2) ──▶ P6-2 (AN-3)
-P4-1 (Gate) ──▶ P6-AN-1 (AN-1, after prototype validation)
+P4-1 + P4-2 ──▶ P6-AN-1 (AN-1, after prototype validation AND cleanup)
+              ▲
+              └ P6-1 (also required)
 
-P5-6 ──▶ P7-1 ──▶ P7-2 ──▶ P7-3
+P5-6 ──▶ P7-1 ──▶ P7-2 ──▶ P7-3  (P7-1 prereqs updated: P5-6, not P1-2)
 
-P6-AN-1 + P7-3 ──▶ P8-1 ──▶ P8-2
+P6-AN-1 + P6-2 + P7-3 ──▶ P8-1 ──▶ P8-2
                                │
 P8-1 ──▶ P8-3 ────────────────┘
 ```
@@ -415,6 +432,6 @@ P8-1 ──▶ P8-3 ────────────────┘
 
 4. **Key ownership.** `key={player.id}` belongs **only** in `Leaderboard.tsx`'s `.map()` call. It never appears inside `LeaderboardRow.tsx`. This is a hard architecture rule.
 
-5. **Do not over-engineer.** No external state libraries, no animation libraries beyond Framer Motion, no CSS-in-JS, no testing framework requirements beyond what Vite provides by default. Keep it simple.
+5. **Do not over-engineer.** No external state libraries. No animation libraries beyond Framer Motion. No CSS-in-JS. **Vitest is the project's sole test framework** — no Jest, no Playwright, no Cypress, no additional testing libraries. Keep it simple.
 
 6. **TBD items are not blockers.** TBD-1 (exact colors), TBD-2 (AN-1 spring tuning), TBD-3 (Top 3 badge CSS), TBD-4 (button labels), TBD-5 (avatar designs) — all can use reasonable defaults initially and be refined later without touching architecture. These exactly match the TBD table in `02-architecture.md` Section 14.
