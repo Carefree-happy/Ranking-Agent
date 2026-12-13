@@ -69,7 +69,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P2-1** | `Player` interface definition | P1-2 | NOT STARTED | — | — | — | File: `src/types/player.ts`. Fields: `id`, `displayName`, `points`, `avatar`. **No `rank` field**. |
+| **P2-1** | `Player` interface definition | P1-2 | PASS | — | — | — | File: `src/types/player.ts`. Fields: `id`, `displayName`, `points`, `avatar`. **No `rank` field**. |
 | **P2-2** | 10 SVG avatar assets | P1-2 | NOT STARTED | — | — | — | Files: `src/assets/avatars/player-01.svg` … `player-10.svg`. |
 | **P2-3** | Hard-coded initial mock player data | P2-1, P2-2 | NOT STARTED | — | — | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
 
@@ -330,6 +330,56 @@ npm ls vitest jsdom @testing-library...  # Only vitest present — all banned de
 - tsconfig.app.json's `erasableSyntaxOnly: true` is a TypeScript 7 feature. Vitest 5.x uses esbuild for test file transpilation (not tsc), so this setting doesn't affect test execution. Build (tsc -b) still passes with both main.tsx and smoke.test.ts present.
 - vite.config.ts was rewritten to use `defineConfig` from `vitest/config` (not from 'vite'). This gives the `test` block proper TypeScript types via Vitest's plugin. The react() plugin and default export are preserved exactly.
 
+
+### Execution Record — P2-1 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P2-1 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Prereqs satisfied** | P1-2 (src/types/ directory exists) ✅ |
+| **Files created** | `src/types/player.ts` |
+| **Files modified** | None |
+| **Dependencies changed** | None |
+| **Source of truth** | `docs/02-architecture.md` Section 4 |
+
+**Created file — src/types/player.ts (exact content):**
+
+```typescript
+export interface Player {
+  id: string;
+  displayName: string;
+  points: number;   // Non-negative safe integer (0 ≤ points ≤ Number.MAX_SAFE_INTEGER). No decimals. No NaN.
+  avatar: string;    // import-compiled URL, e.g., "/assets/player-01-abc123.svg"
+}
+```
+
+**Acceptance criteria check** (from docs/03-task-plan.md P2-1):
+
+- [x] File exports exactly one `Player` interface — PASS (grep `^export` → 1 match)
+- [x] No `rank` field — PASS (confirmed absent via grep)
+- [x] Comment on `points` field matches architecture constraint — PASS (exact copy from arch §4)
+- [x] No additional fields — PASS (exactly 4 fields)
+- [x] No `any` type — PASS (confirmed absent)
+- [x] No extra dependencies — PASS (npm ls unchanged)
+- [x] No mock data created — PASS (src/data/ is still empty except .gitkeep)
+- [x] `npm run build` passes — PASS (141ms, zero TS errors)
+- [x] npx tsc -b --noEmit passes — PASS (zero errors)
+
+**Field vs Architecture §4 match:**
+
+| Field | Architecture | Implemented | Match |
+|-------|-------------|-------------|-------|
+| `id: string` | ✅ | ✅ | ✅ |
+| `displayName: string` | ✅ | ✅ | ✅ |
+| `points: number` | ✅ | ✅ | ✅ |
+| `avatar: string` | ✅ | ✅ | ✅ |
+| `rank` | Absent | Absent | ✅ |
+| points comment | `Non-negative safe integer (0 ≤ points ≤ Number.MAX_SAFE_INTEGER)...` | Exact copy | ✅ |
+| avatar comment | `import-compiled URL, e.g., "/assets/player-01-abc123.svg"` | Exact copy | ✅ |
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -531,4 +581,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P1-2** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P1-3** | ✅ Completed | Marked PASS. See Execution Record above. framer-motion@15.0.2 installed (permanent dep). |
 | 2026-12-14 | **P1-4** | ✅ Completed | Marked PASS. See Execution Record above. Vitest 5.1.2 configured. npm test passes. |
-| 2026-12-14 | **P2-1** (NOT YET STARTED — awaiting human approval) | ✅ P1-2 = PASS | Create `src/types/player.ts` with Player interface (id, displayName, points, avatar). No rank field. |
+| 2026-12-14 | **P2-1** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P2-2** (NOT YET STARTED — awaiting human approval) | ✅ P2-1 = PASS | Create 10 SVG avatar files in src/assets/avatars/. Use consistent naming: player-01.svg ... player-10.svg. |
