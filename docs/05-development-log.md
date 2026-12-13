@@ -63,7 +63,7 @@ This log establishes traceability between three things:
 | **P1-1** | Scaffold Vite + React 18 + TS, lock React 18.x four packages | None | PASS | 2026-12-14 | `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/App.css`, `src/index.css`, `src/assets/`, `public/`, `.gitignore`, `.oxlintrc.json`, `README.md` | — | Safe-init via temp subdirectory — `npm create vite@latest` (scaffolding CLI v9.4.0) React+TS template defaulted to React 19.x → manually locked all four packages to ^18.x. Installed dev deps: vite@8.4.2 + @vitejs/plugin-react@6.3.1. All plans doc files untouched. |
 | **P1-2** | Directory structure per architecture §3 (7 dirs + .gitkeep) | P1-1 | PASS | 2026-12-14 | `src/types/.gitkeep`, `src/data/.gitkeep`, `src/hooks/.gitkeep`, `src/utils/.gitkeep`, `src/components/.gitkeep`, `src/assets/avatars/.gitkeep`, `src/styles/.gitkeep` | — | Exactly 7 dirs. No src/prototypes/. No tsconfig changes needed (Vite default src/ works). |
 | **P1-3** | Framer Motion import verification (temp harness, cleanup after) | P1-1 | PASS | 2026-12-14 | `package.json` (+framer-motion ^15.0.2), `package-lock.json` (auto-updated) | — | Temp file `src/_tmp_fm_check.tsx` created → build passed → **deleted**. main.tsx has zero framer-motion refs. |
-| **P1-4** | Vitest config + smoke test | P1-1 | NOT STARTED | — | — | — | `defineConfig` from `vitest/config`, Node env, no globals |
+| **P1-4** | Vitest config + smoke test | P1-1 | PASS | 2026-12-14 | `package.json` (+vitest ^5.1.2, +test script), `package-lock.json`, `vite.config.ts`, `src/__tests__/smoke.test.ts` | — | `npm test` → 1 passed, exit 0. Only vitest@5.1.2 installed. No jsdom/testing-library/jest. `defineConfig` from vitest/config. |
 
 ### Phase 2: Data Model & Mock Data
 
@@ -266,6 +266,70 @@ grep -r 'framer-motion|motion\.' src/  # No output = no residual
 - The "temporary" part of P1-3 is only the verification code, not the package itself. The task plan says "All temporary verification code must be deleted" — the package installation is NOT temporary.
 - Build passed both with temp file present AND after cleanup. Two build runs confirm clean state at both stages.
 
+
+### Execution Record — P1-4 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P1-4 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3, npm 10.9.8, vite@8.4.2 |
+| **Dependencies added** | `vitest@^5.1.2` (devDependency) |
+| **Dependencies explicitly NOT added** | jsdom ❌, @testing-library/react ❌, @testing-library/jest-dom ❌, jest ❌, playwright ❌, cypress ❌ |
+| **Files modified** | `package.json` (+vitest dep, +test script), `vite.config.ts` (switch defineConfig source to vitest/config, add test block), `package-lock.json` (auto-updated) |
+| **Files created** | `src/__tests__/smoke.test.ts` |
+| **Existing deps untouched** | react 18, react-dom 18, framer-motion 15.0.2, vite 8.4.2, typescript 7.0.2, @vitejs/plugin-react 6.3.1 — none modified |
+
+**Test results linked to this task:**
+
+No test IDs — smoke test is infrastructure verification, not a business test. Actual business tests (UT-SORT-*, UT-RAND-*, UT-EDGE-*) depend on P3-1/P3-3.
+
+**Acceptance criteria check** (from docs/03-task-plan.md P1-4):
+
+- [x] `npm test` runs and exits code 0 — PASS (1 test passed, exit 0)
+- [x] Smoke test passes — PASS (`it('1 + 1 = 2')` → true)
+- [x] Vitest is sole additional test dep — PASS (only vitest@5.1.2 added)
+- [x] No jsdom — PASS (npm ls confirms absent)
+- [x] No @testing-library/react — PASS (absent)
+- [x] No jest — PASS (absent)
+- [x] No playwright / cypress — PASS (absent)
+- [x] `vite.config.ts` uses `defineConfig` from `vitest/config` — PASS
+- [x] Test files explicitly import from vitest (no globals) — PASS (`import { describe, it, expect } from 'vitest'`)
+- [x] `npm run build` still passes — PASS (164ms, zero TS errors)
+
+**Commands executed:**
+
+```bash
+npm install -D vitest                    # vitest@5.1.2, 0 vulnerabilities
+
+# Updated vite.config.ts:
+#   import { defineConfig } from 'vitest/config'
+#   test: { environment: 'node', globals: false, include: ['src/__tests__/**/*.{test,spec}.{ts,tsx}'] }
+
+# Added package.json script:
+#   "test": "vitest run"
+
+# Created src/__tests__/smoke.test.ts (explicit imports from vitest, no globals)
+
+npm test                                 # ✓ 1 test passed, exit code 0
+npm run build                            # ✓ built in 164ms (still works)
+npm ls vitest jsdom @testing-library...  # Only vitest present — all banned deps absent
+```
+
+**Installed vitest version:**
+
+| Package | Specified | Installed | Peer deps |
+|---------|-----------|-----------|-----------|
+| vitest | ^5.1.2 | 5.1.2 | vite: ^6.4.0 \|\| ^7.0.0 \|\| ^8.0.0 → vite@8.4.2 ✅; node: ^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0 → v22.22.3 ✅ |
+
+**Notes / deviations:**
+
+- `include` pattern added to test config: `['src/__tests__/**/*.{test,spec}.{ts,tsx}']`. This is a minor addition beyond the task plan's minimal config — it ensures Vitest only picks up our specific test directory, not Vite's node_modules or other files.
+- tsconfig.app.json's `erasableSyntaxOnly: true` is a TypeScript 7 feature. Vitest 5.x uses esbuild for test file transpilation (not tsc), so this setting doesn't affect test execution. Build (tsc -b) still passes with both main.tsx and smoke.test.ts present.
+- vite.config.ts was rewritten to use `defineConfig` from `vitest/config` (not from 'vite'). This gives the `test` block proper TypeScript types via Vitest's plugin. The react() plugin and default export are preserved exactly.
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -444,6 +508,8 @@ Append entries here whenever a development decision differs from or extends the 
 | 2026-12-14 | P1-2 | Did NOT create `src/prototypes/` directory | Architecture §3 lists exactly 7 directories; prototypes not included. Creating it would violate "no extra directories" acceptance criteria. | P1-3 temporary harness cannot use src/prototypes/ — use inline temp file or request architecture update |
 | 2026-12-14 | P1-3 | Chose Option B (temp file) over Option A (edit main.tsx) | Task Plan recommends Option B. main.tsx stays completely untouched — zero risk of residual imports. | Slightly more files touched during verification (created+deleted one .tsx) vs editing main.tsx |
 | 2026-12-14 | P1-3 | Installed framer-motion@15.0.2 (latest, ^15.0.2) | Latest version supports React 18+19 via peerDeps `^18.0.0 || ^19.0.0`. No pinning needed. Older 11.x line only supported React 18 — unnecessary constraint. | None — 15.x is fully compatible with React 18.3.1 |
+| 2026-12-14 | P1-4 | Added `include` pattern to Vitest config beyond minimal task plan | Task plan only specified `environment` and `globals`. Adding `include` ensures Vitest only discovers tests in our `src/__tests__/` directory, avoiding accidental test discovery in node_modules. | Slightly broader config — safer default, no functional impact |
+| 2026-12-14 | P1-4 | Used `defineConfig` from `vitest/config` not `vite` | Vitest provides its own typed defineConfig wrapper that adds `test` block TypeScript types. Standard pattern for Vite+Vitest projects. | Required — `test` block would have no TS types otherwise |
 
 ## 7. Issues & Blockers
 
@@ -464,4 +530,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P1-1** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P1-2** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P1-3** | ✅ Completed | Marked PASS. See Execution Record above. framer-motion@15.0.2 installed (permanent dep). |
-| 2026-12-14 | **P1-4** (NOT YET STARTED — awaiting human approval) | ✅ P1-1 = PASS (P1-2/P1-3 not prereqs for P1-4 per task plan) | Install Vitest ONLY (no jsdom, no @testing-library). Configure vite.config.ts with vitest/config defineConfig. Add npm test script + smoke test. |
+| 2026-12-14 | **P1-4** | ✅ Completed | Marked PASS. See Execution Record above. Vitest 5.1.2 configured. npm test passes. |
+| 2026-12-14 | **P2-1** (NOT YET STARTED — awaiting human approval) | ✅ P1-2 = PASS | Create `src/types/player.ts` with Player interface (id, displayName, points, avatar). No rank field. |
