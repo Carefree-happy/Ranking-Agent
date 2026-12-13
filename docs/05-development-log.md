@@ -60,7 +60,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P1-1** | Scaffold Vite + React 18 + TS, lock React 18.x four packages | None | NOT STARTED | — | — | — | Must NOT use `--force`. Must protect `AGENTS.md` and `docs/`. |
+| **P1-1** | Scaffold Vite + React 18 + TS, lock React 18.x four packages | None | PASS | 2026-12-14 | `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/App.css`, `src/index.css`, `src/assets/`, `public/`, `.gitignore`, `.oxlintrc.json`, `README.md` | — | Safe-init via temp subdirectory — `npm create vite@latest` (scaffolding CLI v9.4.0) React+TS template defaulted to React 19.x → manually locked all four packages to ^18.x. Installed dev deps: vite@8.4.2 + @vitejs/plugin-react@6.3.1. All plans doc files untouched. |
 | **P1-2** | Directory structure + tsconfig.json | P1-1 | NOT STARTED | — | — | — | Create `src/`, `src/utils/`, `src/types/`, `src/components/`, `src/prototypes/` (temporary) |
 | **P1-3** | Temporary type/validation harness for P3-P4 | P1-1 | NOT STARTED | — | — | — | Clean up after P4-2 |
 | **P1-4** | Vitest config + smoke test | P1-1 | NOT STARTED | — | — | — | `defineConfig` from `vitest/config`, Node env, no globals |
@@ -163,6 +163,94 @@ Copy this template and append a new section each time a task is executed or upda
 
 ## 5. Test Results Log
 
+### Execution Record — P1-1 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P1-1 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8. Node engine check: vite@8.4.2 requires `^20.19.0 \|\| >=22.12.0` → v22.22.3 satisfies ✅ |
+| **Files created** | `package.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `index.html`, `.gitignore`, `.oxlintrc.json`, `README.md`, `src/main.tsx`, `src/App.tsx`, `src/App.css`, `src/index.css`, `src/assets/hero.png`, `src/assets/vite.svg`, `src/assets/react.svg`, `public/favicon.svg`, `public/icons.svg` |
+| **Files modified** | `package.json` (template default React 19 → locked to React 18) |
+| **Files deleted** | None. `.vite-init-temp/` cleanup removed after scaffold. |
+
+**Test results linked to this task:**
+
+No test IDs — P1-1 is infrastructure setup, no unit/UI tests applicable yet.
+
+**Acceptance criteria check** (from docs/03-task-plan.md P1-1):
+
+- [x] `npm install` completes without error or vulnerabilities — PASS (31 packages, 0 vulnerabilities)
+- [x] `package.json` shows React 18.x, React DOM 18.x, @types/react 18.x, @types/react-dom 18.x — PASS
+- [x] `npm run build` succeeds (tsc + vite build both pass) — PASS
+- [x] `package-lock.json` generated — PASS
+- [x] `AGENTS.md` and `docs/` untouched — PASS (verified via ls -la timestamps and git status)
+
+**Actual installed versions:**
+
+React runtime (dependencies):
+
+| Package | Specified | Installed (resolved) |
+|---------|-----------|----------------------|
+| react | ^18.3.1 | 18.3.1 |
+| react-dom | ^18.3.1 | 18.3.1 |
+
+React types + Vite toolchain (devDependencies):
+
+| Package | Specified | Installed (resolved) |
+|---------|-----------|----------------------|
+| @types/react | ^18.3.12 | 18.3.32 |
+| @types/react-dom | ^18.3.1 | 18.3.7 |
+| vite | ^8.4.0 | **8.4.2** |
+| @vitejs/plugin-react | ^6.3.0 | **6.3.1** |
+
+**Version clarification — scaffolding CLI vs installed package:**
+
+- `npm create vite@latest` (scaffolding CLI = `create-vite` v**9.4.0**): Tool that generates project files. Its React+TS template defaults to React 19.3.1.
+- `vite` (installed devDependency = v**8.4.2**): The actual dev server and build tool. This is what `npm run dev` / `npm run build` invoke.
+- Discrepancy: create-vite 9.x ships templates that reference vite 8.x by default. Not a conflict — the scaffolder and the scaffolded toolchain are versioned independently.
+
+**Commands executed:**
+
+```bash
+# Pre-check
+pwd                    # /Users/blackode/workspace/learning/demo-prod
+node -v                # v22.22.3
+npm -v                 # 10.9.8
+
+# Safe scaffold via temp subdirectory
+mkdir -p .vite-init-temp
+cd .vite-init-temp
+npm create vite@latest temp-app -- --template react-ts --yes
+cd ..
+
+# Copy scaffold files to project root (preserving AGENTS.md and docs/)
+cp -rv .vite-init-temp/temp-app/* .
+cp -v .vite-init-temp/temp-app/.gitignore .
+cp -v .vite-init-temp/temp-app/.oxlintrc.json .
+
+# Rewrite package.json to lock React 18.x
+# (set react/react-dom ^18.3.1, @types/react ^18.3.12, @types/react-dom ^18.3.1)
+
+# Install
+npm install
+
+# Verify
+npm run build          # ✓ built in 493ms
+npm ls react react-dom @types/react @types/react-dom
+```
+
+**Notes / deviations:**
+
+- `npm create vite@latest` (create-vite v9.4.0) React+TS template defaults to React 19.3.1 — manually pinned all four React-related packages to 18.x. Required per `docs/03-task-plan.md` and `docs/02-architecture.md` which explicitly state React 18.
+- Vite devDependency (8.4.2) + @vitejs/plugin-react (6.3.1) + React 18.3.1 work correctly together — verified by successful `npm run build` and zero TS errors.
+- Node v22.22.3 satisfies vite@8.4.2's engine requirement (`^20.19.0 || >=22.12.0` per `npm view vite@8.4.0 engines`).
+- Scaffolding CLI vs installed vite: `create-vite` 9.x scaffolds projects that pin vite 8.x by default. These are independently versioned — not a conflict, just npm's standard behavior.
+- Vite scaffolder does not support in-place scaffold (`npm create vite@latest .`) in non-empty directories without prompting. Used temp-subdirectory approach to preserve existing doc files safely. No force, no overwrite.
+- `oxlint` (bundled by create-vite v9.4.0 React+TS template) kept — harmless for now; can remove in P1-4 if unused.
+
 Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 
 ### 5.1 Unit Tests (Vitest, Node)
@@ -246,7 +334,8 @@ Append entries here whenever a development decision differs from or extends the 
 
 | Date | Task ID | Decision / Deviation | Rationale | Impact |
 |------|---------|---------------------|-----------|--------|
-| — | — | — | — | — |
+| 2026-12-14 | P1-1 | Safe scaffold via temp subdirectory instead of `npm create vite@latest .` | Vite prompts for confirmation in non-empty dirs. Temp-subdir approach guarantees `AGENTS.md` and `docs/` are never at risk of accidental overwrite. | None — all scaffold files identical to direct approach |
+| 2026-12-14 | P1-1 | Manually pinned React 18.x (4 packages) instead of accepting template default | `npm create vite@latest` (create-vite v9.4.0) React+TS scaffolding template ships React 19.3.1. Architecture (02-architecture.md §2) explicitly requires React 18. | `package.json` dependencies differ from scaffolding template; downstream components target React 18 APIs |
 
 ## 7. Issues & Blockers
 
@@ -264,4 +353,5 @@ Maintained manually. Updated each time a task completes and the next task become
 
 | Date | Next Task | Prerequisites Met? | Action |
 |------|-----------|-------------------|--------|
-| 2026-12-14 | **P1-1** (NOT YET STARTED — awaiting human approval) | ✅ No prereqs — first task | On human approval: run `npm create vite@latest` in the project root. Follow the safe-init procedure from `docs/03-task-plan.md` (no `--force`, protect `AGENTS.md` and `docs/`, lock React 18.x). Then `npm install react@18 react-dom@18 @types/react@18 @types/react-dom@18`. |
+| 2026-12-14 | **P1-1** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P1-2** (NOT YET STARTED — awaiting human approval) | ✅ P1-1 = PASS | Create directory structure per `docs/03-task-plan.md`: `src/utils/`, `src/types/`, `src/components/`, `src/prototypes/` (temp). Verify tsconfig path aliases if needed. |
