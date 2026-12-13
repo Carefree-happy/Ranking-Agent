@@ -79,7 +79,7 @@ P26-12-14 | `src/data/initialPlayers.ts` | — | File: `src/data/initialPlayers.
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 P26-12-14 | `src/utils/sorting.ts` | — | File: `src/utils/sorting.ts` |
 P26-12-14 | `src/__tests__/sorting.test.ts` | UT-SORT-01..07: NOT RUN | |
-| **P3-3** | `randomizePoints()` — random + retry + fallback | P2-1 | NOT STARTED | — | — | — | File: `src/utils/pointAdjustment.ts` |
+P26-12-14 | `src/utils/pointAdjustment.ts` | — | File: `src/utils/pointAdjustment.ts` |
 | **P3-4** | Unit tests for randomize (all deterministic + boundary) | P1-4, P3-3 | NOT STARTED | — | — | UT-RAND-01..05, UT-EDGE-00a/00b/01..07: NOT RUN | Must use Math.random mock, single-player isolation for Part C |
 
 ### Phase 4: AN-1 Animation Prototype Validation (Gate)
@@ -591,6 +591,104 @@ node -e '...'                 # 7x UT-SORT conceptual runs, all PASS
 
 **Note on UT-SORT-02 (tie stability):** The test calls sortByPoints 5 times in a for loop with the same tied input and asserts identical output each time. This directly verifies architecture 7.1's decision to use explicit `<` `>` string comparison instead of relying on sort stability.
 
+
+### Execution Record — P3-3 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P3-3 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Prereqs satisfied** | P2-1 (Player type) OK + P3-1 (sortByPoints exists for context) |
+| **Files created** | src/utils/pointAdjustment.ts |
+| **Files modified** | None |
+| **Dependencies changed** | None |
+| **Source of truth** | docs/02-architecture.md Section 8 + 8.1 + 8.2 |
+
+**Created file — src/utils/pointAdjustment.ts (exact content):**
+
+```typescript
+import type { Player } from '../types/player';
+
+const MAX_ATTEMPTS = 100;
+const DELTA_MIN = -500;
+const DELTA_MAX = 500;
+
+function randomDelta(): number {
+  return Math.floor(Math.random() * (DELTA_MAX - DELTA_MIN + 1)) + DELTA_MIN;
+}
+
+function randomizeOne(player: Player): Player {
+  let attempts = 0;
+  let newPoints: number | null = null;
+  let success = false;
+
+  while (attempts < MAX_ATTEMPTS && !success) {
+    const delta = randomDelta();
+    const candidate = player.points + delta;
+    if (
+      Number.isSafeInteger(candidate) &&
+      candidate !== player.points &&
+      candidate >= 0
+    ) {
+      newPoints = candidate;
+      success = true;
+    }
+    attempts++;
+  }
+
+  if (!success) {
+    newPoints = player.points === Number.MAX_SAFE_INTEGER
+      ? player.points - 1
+      : player.points + 1;
+  }
+
+  return { ...player, points: newPoints! };
+}
+
+export function randomizePoints(players: Player[]): Player[] {
+  return players.map(randomizeOne);
+}
+```
+
+**Architecture Section 8 compliance checklist:**
+
+- [x] Delta range [-500, +500] inclusive — PASS (DELTA_MIN=-500, DELTA_MAX=500)
+- [x] MAX_ATTEMPTS = 100 — PASS
+- [x] Retry loop: accepts only safe integer, != original, >= 0 — PASS
+- [x] Uses `while (attempts < MAX_ATTEMPTS && !success)` — no do-while — PASS (Task Plan P3-3 bug fix)
+- [x] Fallback: conditional on MAX_SAFE_INTEGER upper bound — PASS (`points === MAX_SAFE_INTEGER ? points - 1 : points + 1`)
+- [x] Fallback always produces different value — PASS (±1)
+- [x] Pure function: `.map()` returns new array, `{ ...player, ... }` returns new objects — PASS
+- [x] Math.random() is the only impure part — PASS
+- [x] No sortByPoints call in this function — PASS (sort is consumer's responsibility per Arch 8.2)
+- [x] No MIN_FLOOR_FALLBACK — PASS (Task Plan explicitly says NOT to use deprecated MIN_FLOOR_FALLBACK)
+
+**Manual verification (Node REPL, plain-JS translation):**
+
+| Check | Result |
+|-------|--------|
+| 10-player run: all changed | PASS |
+| 10-player run: all >= 0 | PASS |
+| 10-player run: all safe integers | PASS |
+| 10-player run: pure function (input unchanged, diff refs) | PASS |
+| points=0: result > 0, safe | PASS |
+| points=MAX_SAFE_INTEGER: result < MAX, safe | PASS |
+| 1000 stress runs: 0 failures | PASS |
+| Delta range [-500,+500]: 0 violations across 100 runs x 1 player | PASS |
+
+**Note:** These are manual REPL verifications. Formal Vitest tests for UT-RAND-01..05 + UT-EDGE-00a..07 will be written in P3-4. These manual runs validate core algorithm correctness including retry loop, fallback branches, and delta distribution before formal test scaffolding.
+
+**Commands executed:**
+
+```bash
+cat > src/utils/pointAdjustment.ts
+npx tsc -b --noEmit   # zero errors
+npm run build          # ✓ built in 155ms
+node -e '...'          # 8x manual checks, all PASS
+```
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -778,6 +876,10 @@ Append entries here whenever a development decision differs from or extends the 
 | 2026-12-14 | P2-3 | Used relative path (`../assets/avatars/`) for SVG imports | No `@/` path alias configured in tsconfig. Vite's default relative import works correctly and is the minimal setup. | None — alias would require tsconfig + vite.config changes |
 | 2026-12-14 | P3-1 | Used explicit `return 0` for identical (same id + same points) case | Architecture 7.1 mandates not relying on sort stability. If two items have same points AND same id, return 0 is correct — they are effectively the same entry. | None — pure correctness |
 | 2026-12-14 | P3-1 | Manual Node verification instead of Vitest tests | P3-2 (not started yet) is responsible for formal UT-SORT-01..07 test files. P3-1 only implements the function. Used REPL to sanity-check algorithm correctness without creating premature test files. | None — P3-2 will replace manual with Vitest |
+| 2026-12-14 | P3-3 | Delta formula: `Math.floor(Math.random() * 1001) - 500` | Produces exactly integers in [-500, +500] inclusive. Architecture 8.1 didn't prescribe a specific formula — this is the standard idiom for uniform-integer-in-range in JS. Important: Vitest tests will mock Math.random() to specific values that map to known deltas via this formula. | None — alternative formulas (e.g., `Math.round()`) could also work but this is most standard |
+| 2026-12-14 | P3-3 | Extracted `randomDelta()` as separate function | Makes the code cleaner and allows Vitest to mock only the randomness source while testing the loop logic. Could have been inlined but extraction costs nothing. | None |
+| 2026-12-14 | P3-3 | `while` loop with `success` flag (not do-while) | Task Plan P3-3 explicitly says Do NOT use do-while — it's a bug fix from Architecture 8.1. do-while would always attempt at least once, which is the same behavior here (we always want at least one attempt), but the flag pattern is more explicit and testable. | Required by task plan |
+| 2026-12-14 | P3-3 | Fallback uses ternary operator `points === MAX_SAFE_INTEGER ? points - 1 : points + 1` | Matches Architecture 8.2 exactly. Handles two edge cases: (a) when at safe-int ceiling, +1 would overflow so use -1; (b) otherwise +1 guarantees value change. Also handles points=0 correctly (0+1=1, >=0, !=0). | None |
 
 ## 7. Issues & Blockers
 
@@ -804,3 +906,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P2-3** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P3-1** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P3-2** | ✅ Completed | Marked PASS. See Execution Record above. 7/7 UT-SORT-01..07 PASS. |
+| 2026-12-14 | **P3-3** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P3-4** (NOT YET STARTED — awaiting human approval) | ✅ P3-1 = PASS, ✅ P3-2 = PASS, ✅ P3-3 = PASS | Write Vitest tests for UT-RAND-01..05 + UT-EDGE-00a..07. Must use Math.random mock for edge tests. |
