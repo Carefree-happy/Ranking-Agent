@@ -70,7 +70,7 @@ This log establishes traceability between three things:
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P2-1** | `Player` interface definition | P1-2 | PASS | — | — | — | File: `src/types/player.ts`. Fields: `id`, `displayName`, `points`, `avatar`. **No `rank` field**. |
-| **P2-2** | 10 SVG avatar assets | P1-2 | NOT STARTED | — | — | — | Files: `src/assets/avatars/player-01.svg` … `player-10.svg`. |
+| **P2-2** | 10 SVG avatar assets | P1-2 | PASS | — | — | — | Files: `src/assets/avatars/player-01.svg` … `player-10.svg`. |
 | **P2-3** | Hard-coded initial mock player data | P2-1, P2-2 | NOT STARTED | — | — | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
 
 ### Phase 3: Pure Functions & Logic
@@ -380,6 +380,58 @@ export interface Player {
 | points comment | `Non-negative safe integer (0 ≤ points ≤ Number.MAX_SAFE_INTEGER)...` | Exact copy | ✅ |
 | avatar comment | `import-compiled URL, e.g., "/assets/player-01-abc123.svg"` | Exact copy | ✅ |
 
+
+### Execution Record — P2-2 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P2-2 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Prereqs satisfied** | P1-2 (src/assets/avatars/ exists) OK |
+| **Files created** | src/assets/avatars/player-01.svg ... player-10.svg (10 files, 0 skipped, 0 extra) |
+| **Files modified** | None |
+| **Dependencies changed** | None |
+| **Source of truth** | docs/02-architecture.md Section 10.1 |
+
+**Acceptance criteria check** (from docs/03-task-plan.md P2-2):
+
+- [x] Exactly 10 .svg files — PASS (ls *.svg | wc -l = 10)
+- [x] Named player-01.svg through player-10.svg — PASS (exact naming per architecture 10.1)
+- [x] All valid SVG — PASS (each has xmlns + viewBox)
+- [x] No external dependencies — PASS (no network URLs, no font refs, no icon libraries)
+- [x] No Player type modifications — PASS (src/types/player.ts untouched)
+- [x] No initialPlayers.ts created — PASS (src/data/ still empty except .gitkeep)
+- [x] npm run build passes — PASS (153ms, zero TS errors)
+- [x] 10 distinct visuals — PASS (each has unique geometry + accent color)
+
+**Avatar catalog** (all viewBox=0 0 128 128):
+
+| File | Shape | Accent | Visual |
+|------|-------|--------|--------|
+| player-01.svg | Circle | Gold #ffd700 | Circle + inner triangle silhouette |
+| player-02.svg | Rounded rect | Silver #c0c0c0 | Diagonal cross + inner diamond |
+| player-03.svg | Hexagon | Purple #a78bfa | Concentric circles |
+| player-04.svg | Diamond | Green #4ade80 | Bold X mark |
+| player-05.svg | Circle | Red #f87171 | Triple concentric rings |
+| player-06.svg | 8-point star | Cyan #38bdf8 | Starburst with central dot |
+| player-07.svg | Rounded pill | Amber #fbbf24 | Three horizontal dots |
+| player-08.svg | Circle | Slate #e2e8f0 | Crescent moon + small star |
+| player-09.svg | Two triangles | Violet #c084fc | Confronting triangles with center |
+| player-10.svg | Circle | Cyan #06b6d4 | Wavy lines + sun disk |
+
+**Design consistency**: All use flat geometric style, dark background fill, one bright accent stroke/fill, no external resources. Each uses only basic SVG primitives (circle, rect, polygon, line, path). Vite will hash-import these in P2-3 via import player01 from '@/assets/avatars/player-01.svg' -> resolves to /assets/player-01-<hash>.svg.
+
+**Commands executed:**
+
+```bash
+mkdir -p src/assets/avatars
+# Created 10 .svg files via heredocs (player-01.svg to player-10.svg)
+ls -1 src/assets/avatars/*.svg | wc -l    # 10
+npm run build                              # ✓ built in 153ms
+```
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -560,6 +612,8 @@ Append entries here whenever a development decision differs from or extends the 
 | 2026-12-14 | P1-3 | Installed framer-motion@15.0.2 (latest, ^15.0.2) | Latest version supports React 18+19 via peerDeps `^18.0.0 || ^19.0.0`. No pinning needed. Older 11.x line only supported React 18 — unnecessary constraint. | None — 15.x is fully compatible with React 18.3.1 |
 | 2026-12-14 | P1-4 | Added `include` pattern to Vitest config beyond minimal task plan | Task plan only specified `environment` and `globals`. Adding `include` ensures Vitest only discovers tests in our `src/__tests__/` directory, avoiding accidental test discovery in node_modules. | Slightly broader config — safer default, no functional impact |
 | 2026-12-14 | P1-4 | Used `defineConfig` from `vitest/config` not `vite` | Vitest provides its own typed defineConfig wrapper that adds `test` block TypeScript types. Standard pattern for Vite+Vitest projects. | Required — `test` block would have no TS types otherwise |
+| 2026-12-14 | P2-2 | Used `player-NN.svg` naming (not `avatar-NN.svg`) | Architecture 10.1 explicitly specifies `player-01.svg`…`player-10.svg` as canonical filenames. Task plan repeats this. User prompt suggested `avatar-01.svg` but architecture takes precedence. | None — Vite import handles any filename, but matching architecture avoids P2-3 import confusion |
+| 2026-12-14 | P2-2 | Flat geometric style for all 10 avatars | Architecture TBD-5 says any 10 distinct designs acceptable. Chose unified geometric palette (dark bg + accent + simple primitives) to match the project dark tech-style visual theme from requirements 2. | None — purely visual, no technical impact |
 
 ## 7. Issues & Blockers
 
@@ -582,4 +636,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P1-3** | ✅ Completed | Marked PASS. See Execution Record above. framer-motion@15.0.2 installed (permanent dep). |
 | 2026-12-14 | **P1-4** | ✅ Completed | Marked PASS. See Execution Record above. Vitest 5.1.2 configured. npm test passes. |
 | 2026-12-14 | **P2-1** | ✅ Completed | Marked PASS. See Execution Record above. |
-| 2026-12-14 | **P2-2** (NOT YET STARTED — awaiting human approval) | ✅ P2-1 = PASS | Create 10 SVG avatar files in src/assets/avatars/. Use consistent naming: player-01.svg ... player-10.svg. |
+| 2026-12-14 | **P2-2** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P2-3** (NOT YET STARTED — awaiting human approval) | ✅ P2-1 = PASS, ✅ P2-2 = PASS | Create `src/data/initialPlayers.ts` — 10 Player literals with stable IDs, diverse safe-integer points, SVG imports. Export `initialPlayers: Player[]`. |
