@@ -71,7 +71,7 @@ This log establishes traceability between three things:
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P2-1** | `Player` interface definition | P1-2 | PASS | — | — | — | File: `src/types/player.ts`. Fields: `id`, `displayName`, `points`, `avatar`. **No `rank` field**. |
 | **P2-2** | 10 SVG avatar assets | P1-2 | PASS | — | — | — | Files: `src/assets/avatars/player-01.svg` … `player-10.svg`. |
-| **P2-3** | Hard-coded initial mock player data | P2-1, P2-2 | NOT STARTED | — | — | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
+P26-12-14 | `src/data/initialPlayers.ts` | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
 
 ### Phase 3: Pure Functions & Logic
 
@@ -432,6 +432,61 @@ ls -1 src/assets/avatars/*.svg | wc -l    # 10
 npm run build                              # ✓ built in 153ms
 ```
 
+
+### Execution Record — P2-3 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P2-3 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Prereqs satisfied** | P2-1 (Player type) OK + P2-2 (10 SVG avatars) OK |
+| **Files created** | src/data/initialPlayers.ts |
+| **Files modified** | None |
+| **Dependencies changed** | None |
+| **Source of truth** | docs/02-architecture.md Sections 4, 6.1, 10, 13.1 |
+
+**Acceptance criteria check** (from docs/03-task-plan.md P2-3):
+
+- [x] Exactly 10 Player objects — PASS (grep "^  { id:" = 10)
+- [x] Each has id, displayName, points, avatar — PASS (all 10 objects have all 4 fields)
+- [x] IDs unique and stable — PASS (p01..p10, all unique, string type)
+- [x] All points >= 0 — PASS (range: 200..9800, all positive integers)
+- [x] All points are safe integers — PASS (max 9800 << MAX_SAFE_INTEGER)
+- [x] All avatar fields use imported SVG — PASS (10 Vite static imports, no remote URLs)
+- [x] No remote avatar URLs — PASS (grep http/https = 0)
+- [x] No random data generation — PASS (grep Math.random/faker = 0)
+- [x] No sorting/randomize logic — PASS (file contains only data, no utility functions)
+- [x] npm run build passes — PASS (157ms, zero TS errors)
+- [x] tsc -b --noEmit passes — PASS (zero errors)
+- [x] Explicit Player[] type annotation — PASS (`export const initialPlayers: Player[]`)
+- [x] Player imported from ../types/player — PASS (`import type { Player } from '../types/player'`)
+
+**Player data distribution:**
+
+| # | id | displayName | points | Rank context |
+|---|----|-------------|--------|--------------|
+| 1 | p01 | ZeroCool | 9800 | Top 3 — gold tier |
+| 2 | p02 | AcidBurn | 7600 | Top 3 — silver tier |
+| 3 | p03 | Phantom | 5400 | Top 3 — bronze tier |
+| 4 | p04 | GhostRider | 4100 | Bottom 7 — normal |
+| 5 | p05 | Cipher | 3200 | Bottom 7 |
+| 6 | p06 | Neo | 2500 | Bottom 7 |
+| 7 | p07 | Trinity | 1800 | Bottom 7 |
+| 8 | p08 | Morpheus | 1200 | Bottom 7 |
+| 9 | p09 | Oracle | 600 | Bottom 7 |
+| 10 | p10 | AgentSmith | 200 | Bottom 7 |
+
+**Design rationale:**
+- Initial points naturally sorted descending (9800 -> 200). sortByPoints() will return same order — Top 3 visual treatment immediately visible on first render (FR-1.4).
+- Clear gaps between positions (1-2: 2200, 2-3: 2200, 3-4: 1300) ensures initial Top 3 are unambiguous.
+- IDs p01-p10 are stable, unique, and lexicographically sortable — perfect tiebreaker for sortByPoints (architecture Section 7: tiebreaker = Player.id ascending).
+- Avatar imports use relative path ../assets/avatars/player-NN.svg — Vite resolves these at build time to hashed URLs (e.g., /assets/player-01-abc123.svg) as specified in architecture 10.1.
+
+**Vite build verification (SVG hashing):**
+After `npm run build`, Vite emits each SVG to dist/assets/ with a content-hash filename, confirming import-based approach works correctly.
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -614,6 +669,9 @@ Append entries here whenever a development decision differs from or extends the 
 | 2026-12-14 | P1-4 | Used `defineConfig` from `vitest/config` not `vite` | Vitest provides its own typed defineConfig wrapper that adds `test` block TypeScript types. Standard pattern for Vite+Vitest projects. | Required — `test` block would have no TS types otherwise |
 | 2026-12-14 | P2-2 | Used `player-NN.svg` naming (not `avatar-NN.svg`) | Architecture 10.1 explicitly specifies `player-01.svg`…`player-10.svg` as canonical filenames. Task plan repeats this. User prompt suggested `avatar-01.svg` but architecture takes precedence. | None — Vite import handles any filename, but matching architecture avoids P2-3 import confusion |
 | 2026-12-14 | P2-2 | Flat geometric style for all 10 avatars | Architecture TBD-5 says any 10 distinct designs acceptable. Chose unified geometric palette (dark bg + accent + simple primitives) to match the project dark tech-style visual theme from requirements 2. | None — purely visual, no technical impact |
+| 2026-12-14 | P2-3 | ID naming: `p01`-`p10` (short, lexicographically sortable) | Architecture Section 7 specifies tiebreaker = Player.id ascending string comparison. p01 < p02 < ... < p10 is perfect for this. Alternative names (uuid, human-readable) would work too but are less readable in debug. | None — functional equivalent |
+| 2026-12-14 | P2-3 | ZeroCool, AcidBurn, Matrix-themed display names | Architecture gives no constraint on displayName content. Chose hacker/sci-fi theme matching the project's dark tech-style visual theme (requirements 2). | None — purely aesthetic |
+| 2026-12-14 | P2-3 | Used relative path (`../assets/avatars/`) for SVG imports | No `@/` path alias configured in tsconfig. Vite's default relative import works correctly and is the minimal setup. | None — alias would require tsconfig + vite.config changes |
 
 ## 7. Issues & Blockers
 
@@ -637,4 +695,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P1-4** | ✅ Completed | Marked PASS. See Execution Record above. Vitest 5.1.2 configured. npm test passes. |
 | 2026-12-14 | **P2-1** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P2-2** | ✅ Completed | Marked PASS. See Execution Record above. |
-| 2026-12-14 | **P2-3** (NOT YET STARTED — awaiting human approval) | ✅ P2-1 = PASS, ✅ P2-2 = PASS | Create `src/data/initialPlayers.ts` — 10 Player literals with stable IDs, diverse safe-integer points, SVG imports. Export `initialPlayers: Player[]`. |
+| 2026-12-14 | **P2-3** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P3-1** (NOT YET STARTED — awaiting human approval) | ✅ P2-1 = PASS | Create `src/utils/sorting.ts` — pure function `sortByPoints(players: Player[]): Player[]`. Descending points + id-ascending tiebreaker. |
