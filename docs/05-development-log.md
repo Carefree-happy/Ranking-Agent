@@ -61,7 +61,7 @@ This log establishes traceability between three things:
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P1-1** | Scaffold Vite + React 18 + TS, lock React 18.x four packages | None | PASS | 2026-12-14 | `package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/App.css`, `src/index.css`, `src/assets/`, `public/`, `.gitignore`, `.oxlintrc.json`, `README.md` | — | Safe-init via temp subdirectory — `npm create vite@latest` (scaffolding CLI v9.4.0) React+TS template defaulted to React 19.x → manually locked all four packages to ^18.x. Installed dev deps: vite@8.4.2 + @vitejs/plugin-react@6.3.1. All plans doc files untouched. |
-| **P1-2** | Directory structure + tsconfig.json | P1-1 | NOT STARTED | — | — | — | Create `src/`, `src/utils/`, `src/types/`, `src/components/`, `src/prototypes/` (temporary) |
+| **P1-2** | Directory structure per architecture §3 (7 dirs + .gitkeep) | P1-1 | PASS | 2026-12-14 | `src/types/.gitkeep`, `src/data/.gitkeep`, `src/hooks/.gitkeep`, `src/utils/.gitkeep`, `src/components/.gitkeep`, `src/assets/avatars/.gitkeep`, `src/styles/.gitkeep` | — | Exactly 7 dirs. No src/prototypes/. No tsconfig changes needed (Vite default src/ works). |
 | **P1-3** | Temporary type/validation harness for P3-P4 | P1-1 | NOT STARTED | — | — | — | Clean up after P4-2 |
 | **P1-4** | Vitest config + smoke test | P1-1 | NOT STARTED | — | — | — | `defineConfig` from `vitest/config`, Node env, no globals |
 
@@ -160,6 +160,47 @@ Copy this template and append a new section each time a task is executed or upda
 — No deviations from plan.
 — ...
 ```
+
+
+### Execution Record — P1-2 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P1-2 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Same as P1-1 (Node v22.22.3, npm 10.9.8) |
+| **Directories created** | `src/types/`, `src/data/`, `src/hooks/`, `src/utils/`, `src/components/`, `src/assets/avatars/`, `src/styles/` |
+| **Files created** | 7× `.gitkeep` placeholder files |
+| **Files modified** | None |
+| **Files deleted** | None |
+
+**Test results linked to this task:**
+
+No test IDs — directory structure has no unit/UI tests. Verified by `npm run build` continuing to pass.
+
+**Acceptance criteria check** (from docs/03-task-plan.md P1-2):
+
+- [x] `find src -type d` shows exactly 7 new subdirectories matching architecture §3 — PASS
+- [x] No extra directories created — PASS (confirmed: no src/prototypes/)
+- [x] `.gitkeep` files present in each empty directory — PASS
+- [x] `npm run build` still passes — PASS (121ms, zero errors)
+
+**Commands executed:**
+
+```bash
+mkdir -p src/types src/data src/hooks src/utils src/components src/assets/avatars src/styles
+touch src/types/.gitkeep src/data/.gitkeep src/hooks/.gitkeep src/utils/.gitkeep       src/components/.gitkeep src/assets/avatars/.gitkeep src/styles/.gitkeep
+find src -type f -o -type d | sort   # Verify 7 dirs, no extras
+npm run build                         # Verify still compiles
+```
+
+**Notes / deviations:**
+
+- Architecture §3 explicitly lists 7 directories. Did NOT create `src/prototypes/` — that was mentioned in earlier planning but never in the finalized architecture doc. No deviation from architecture.
+- No tsconfig changes needed — Vite default src/ resolution works for all new directories.
+- Vite scaffolding left `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg`, `src/App.css`, `src/index.css` — untouched, will be cleaned/repurposed in P2-2 and P7-1.
 
 ## 5. Test Results Log
 
@@ -336,6 +377,7 @@ Append entries here whenever a development decision differs from or extends the 
 |------|---------|---------------------|-----------|--------|
 | 2026-12-14 | P1-1 | Safe scaffold via temp subdirectory instead of `npm create vite@latest .` | Vite prompts for confirmation in non-empty dirs. Temp-subdir approach guarantees `AGENTS.md` and `docs/` are never at risk of accidental overwrite. | None — all scaffold files identical to direct approach |
 | 2026-12-14 | P1-1 | Manually pinned React 18.x (4 packages) instead of accepting template default | `npm create vite@latest` (create-vite v9.4.0) React+TS scaffolding template ships React 19.3.1. Architecture (02-architecture.md §2) explicitly requires React 18. | `package.json` dependencies differ from scaffolding template; downstream components target React 18 APIs |
+| 2026-12-14 | P1-2 | Did NOT create `src/prototypes/` directory | Architecture §3 lists exactly 7 directories; prototypes not included. Creating it would violate "no extra directories" acceptance criteria. | P1-3 temporary harness cannot use src/prototypes/ — use inline temp file or request architecture update |
 
 ## 7. Issues & Blockers
 
@@ -354,4 +396,5 @@ Maintained manually. Updated each time a task completes and the next task become
 | Date | Next Task | Prerequisites Met? | Action |
 |------|-----------|-------------------|--------|
 | 2026-12-14 | **P1-1** | ✅ Completed | Marked PASS. See Execution Record above. |
-| 2026-12-14 | **P1-2** (NOT YET STARTED — awaiting human approval) | ✅ P1-1 = PASS | Create directory structure per `docs/03-task-plan.md`: `src/utils/`, `src/types/`, `src/components/`, `src/prototypes/` (temp). Verify tsconfig path aliases if needed. |
+| 2026-12-14 | **P1-2** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P1-3** (NOT YET STARTED — awaiting human approval) | ✅ P1-2 = PASS | Framer Motion import verification (temporary harness, must clean up). No src/prototypes/ dir exists — use inline approach. |
