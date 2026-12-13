@@ -78,7 +78,7 @@ P26-12-14 | `src/data/initialPlayers.ts` | — | File: `src/data/initialPlayers.
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 P26-12-14 | `src/utils/sorting.ts` | — | File: `src/utils/sorting.ts` |
-| **P3-2** | Unit tests for sort | P1-4, P3-1 | NOT STARTED | — | — | UT-SORT-01..07: NOT RUN | |
+P26-12-14 | `src/__tests__/sorting.test.ts` | UT-SORT-01..07: NOT RUN | |
 | **P3-3** | `randomizePoints()` — random + retry + fallback | P2-1 | NOT STARTED | — | — | — | File: `src/utils/pointAdjustment.ts` |
 | **P3-4** | Unit tests for randomize (all deterministic + boundary) | P1-4, P3-3 | NOT STARTED | — | — | UT-RAND-01..05, UT-EDGE-00a/00b/01..07: NOT RUN | Must use Math.random mock, single-player isolation for Part C |
 
@@ -555,6 +555,42 @@ npm run build                 # ✓ built in 144ms
 node -e '...'                 # 7x UT-SORT conceptual runs, all PASS
 ```
 
+
+### Execution Record — P3-2 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P3-2 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Prereqs satisfied** | P1-3 (Vitest), P1-4 (Vitest env), P2-1 (Player type), P3-1 (sortByPoints) All OK |
+| **Files created** | src/__tests__/sorting.test.ts |
+| **Files modified** | None |
+| **Dependencies changed** | None |
+| **Source of truth** | docs/04-test-plan.md Section 2.1 (UT-SORT-01..07) |
+
+**Test file — src/__tests__/sorting.test.ts:**
+- Uses Vitest (describe, it, expect imported explicitly — globals:false)
+- Helper `mkPlayer(id, points)` constructs minimal Player objects (avatar='')
+- 7 it() blocks, each named with its Test ID
+
+**npm test result:** `Test Files 2 passed (2) — Tests 8 passed (8)`
+
+| Test ID | it() name | Result |
+|---------|-----------|--------|
+| UT-SORT-01 | Descending points order | PASS |
+| UT-SORT-02 | Tiebreaker — Player.id ascending, stable across 5 calls | PASS |
+| UT-SORT-03 | Pure function — input not mutated, different reference | PASS |
+| UT-SORT-04 | Empty array returns empty array, not mutated | PASS |
+| UT-SORT-05 | Single element returns single element | PASS |
+| UT-SORT-06 | All points equal — all determined by tiebreaker (id asc) | PASS |
+| UT-SORT-07 | Mixed scenario — tie + different points | PASS |
+
+**npm test command:** `npm test` → vitest run, all green.
+
+**Note on UT-SORT-02 (tie stability):** The test calls sortByPoints 5 times in a for loop with the same tied input and asserts identical output each time. This directly verifies architecture 7.1's decision to use explicit `<` `>` string comparison instead of relying on sort stability.
+
 ## 5. Test Results Log
 
 ### Execution Record — P1-1 — 2026-12-14
@@ -651,13 +687,13 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 
 | Test ID | Linked Task | Date | Status | Notes |
 |---------|-------------|------|--------|-------|
-| UT-SORT-01 | P3-2 | — | NOT RUN | |
-| UT-SORT-02 | P3-2 | — | NOT RUN | |
-| UT-SORT-03 | P3-2 | — | NOT RUN | |
-| UT-SORT-04 | P3-2 | — | NOT RUN | |
-| UT-SORT-05 | P3-2 | — | NOT RUN | |
-| UT-SORT-06 | P3-2 | — | NOT RUN | |
-| UT-SORT-07 | P3-2 | — | NOT RUN | |
+| UT-SORT-01 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-02 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-03 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-04 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-05 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-06 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
+| UT-SORT-07 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
 | UT-RAND-01 | P3-4 | — | NOT RUN | |
 | UT-RAND-02 | P3-4 | — | NOT RUN | |
 | UT-RAND-03 | P3-4 | — | NOT RUN | |
@@ -767,3 +803,4 @@ Maintained manually. Updated each time a task completes and the next task become
 | 2026-12-14 | **P2-2** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P2-3** | ✅ Completed | Marked PASS. See Execution Record above. |
 | 2026-12-14 | **P3-1** | ✅ Completed | Marked PASS. See Execution Record above. |
+| 2026-12-14 | **P3-2** | ✅ Completed | Marked PASS. See Execution Record above. 7/7 UT-SORT-01..07 PASS. |
