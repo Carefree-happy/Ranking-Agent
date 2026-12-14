@@ -112,7 +112,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P7-1** | Global base CSS | P5-6 | NOT STARTED | — | — | — | Mobile-first |
+| **P7-1** | Global CSS (dark theme + variables + reset) | P5-6 | PASS | 2026-12-14 | `src/styles/global.css`, `src/main.tsx` (import change) | CSS syntax OK, dark bg readable, no --breakpoint-* vars | global.css: 100 lines. CSS reset (box-sizing, margin/padding, font-smoothing), dark-tech variables (--color-bg/#0d1117, --color-surface/#161b22, --color-text/#e6edf3, --color-accent-gold/#ffd700, --color-accent-silver/#c0c0c0, --color-accent-bronze/#cd7f32). Element base: body/button/list/img/root. NO --breakpoint-* (CSS vars can't be in @media conditions). main.tsx import changed from ./index.css → ./styles/global.css. |
 | **P7-2** | Responsive strategy: mobile-first base + `@media (min-width: 768px)` | P7-1, P5-6 | NOT STARTED | — | — | — | |
 | **P7-3** | Final responsive polish | P7-2 | NOT STARTED | — | — | UI-08..12: NOT RUN | | |
 
