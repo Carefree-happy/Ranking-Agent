@@ -17,7 +17,11 @@ export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
   const pointsStyle: React.CSSProperties = isTopThree ? pointsTop : pointsNormal;
 
   return (
-    <motion.li layout style={rowStyle}>
+    <motion.li
+      layout
+      variants={rowVariants}
+      style={rowStyle}
+    >
       <span style={rankStyle}>{rankLabel}</span>
       <img
         src={player.avatar}
@@ -29,6 +33,11 @@ export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
     </motion.li>
   );
 }
+
+const rowVariants = {
+  hidden: { opacity: 0, y: -20 },
+  visible: { opacity: 1, y: 0 },
+};
 
 function rankOrdinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd'];

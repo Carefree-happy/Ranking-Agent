@@ -8,7 +8,12 @@ interface LeaderboardProps {
 
 export default function Leaderboard({ rows }: LeaderboardProps) {
   return (
-    <motion.ul style={listStyle}>
+    <motion.ul
+      style={listStyle}
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+    >
       {rows.map((player, i) => (
         <LeaderboardRow
           key={player.id}
@@ -19,6 +24,13 @@ export default function Leaderboard({ rows }: LeaderboardProps) {
     </motion.ul>
   );
 }
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    staggerChildren: 0.08,
+  },
+};
 
 const listStyle: React.CSSProperties = {
   padding: 0,
