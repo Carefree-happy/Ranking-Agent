@@ -293,3 +293,77 @@ button:active {
   font-weight: 800 !important;
   color: #fbbf24 !important;
 }
+
+/* ============================================================
+   Desktop Expansion — P7-3
+   ============================================================ */
+
+@media (min-width: 768px) {
+  #root > div {
+    padding: 32px 20px !important;
+  }
+
+  #root > div > header {
+    padding: 24px 0 12px !important;
+  }
+
+  #root > div > header h1 {
+    font-size: 28px !important;
+  }
+
+  #root > div > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    gap: 12px !important;
+    margin: 0 auto !important;
+    padding: 12px 0 24px !important;
+  }
+
+  #root > div > div > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px 20px !important;
+  }
+
+  #root > div > ul > li {
+    min-height: 64px !important;
+    gap: 12px !important;
+    padding: 7px 16px !important;
+  }
+
+  #root > div > ul > li > span:first-child {
+    flex-basis: 36px !important;
+    min-width: 36px !important;
+    font-size: 14px !important;
+  }
+
+  #root > div > ul > li:nth-child(-n+3) > span:first-child {
+    flex-basis: 48px !important;
+    min-width: 48px !important;
+    font-size: 20px !important;
+  }
+
+  #root > div > ul > li > img {
+    flex-basis: 48px !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  #root > div > ul > li > span:nth-of-type(2) {
+    font-size: 14px !important;
+  }
+
+  #root > div > ul > li:nth-child(-n+3) > span:nth-of-type(2) {
+    font-size: 16px !important;
+  }
+
+  #root > div > ul > li > span:nth-of-type(3) {
+    font-size: 16px !important;
+  }
+
+  #root > div > ul > li:nth-child(-n+3) > span:nth-of-type(3) {
+    font-size: 20px !important;
+  }
+}

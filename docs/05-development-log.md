@@ -114,7 +114,7 @@ This log establishes traceability between three things:
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P7-1** | Global CSS (dark theme + variables + reset) | P5-6 | PASS | 2026-12-14 | `src/styles/global.css`, `src/main.tsx` (import change) | CSS syntax OK, dark bg readable, no --breakpoint-* vars | global.css: 100 lines. CSS reset (box-sizing, margin/padding, font-smoothing), dark-tech variables (--color-bg/#0d1117, --color-surface/#161b22, --color-text/#e6edf3, --color-accent-gold/#ffd700, --color-accent-silver/#c0c0c0, --color-accent-bronze/#cd7f32). Element base: body/button/list/img/root. NO --breakpoint-* (CSS vars can't be in @media conditions). main.tsx import changed from ./index.css → ./styles/global.css. |
 | **P7-2** | Component styles: mobile-first base, no media query | P7-1, P5-6 | PASS | 2026-12-14 | `src/styles/global.css` | UI-08, UI-10, UI-11: PASS | Mobile base applied only. No `@media` query. 768px desktop expansion deferred to P7-3. |
-| **P7-3** | Final responsive polish | P7-2 | NOT STARTED | — | — | UI-08..12: NOT RUN | | |
+| **P7-3** | Desktop expansion styles | P7-2 | PASS | 2026-12-14 | `src/styles/global.css` | UI-09, UI-10, UI-12: PASS | Desktop media query added. Controls width and edges now match leaderboard. Mobile base unchanged. |
 
 ### Phase 8: Integration & Verification
 
@@ -1005,10 +1005,10 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | UI-06 | P5-6 | 2026-12-14 | PASS | setPlayers(prev => randomizePoints(prev)) |
 | UI-07 | P5-6 | 2026-12-14 | PASS | setPlayers(initialPlayers) |
 | UI-08 | P7-2 | 2026-12-14 | PASS | 375px: 10 rows complete, readable, no overlap |
-| UI-09 | P7-3 | — | NOT RUN | 768px desktop layout readable |
+| UI-09 | P7-3 | 2026-12-14 | PASS | 768px: desktop layout readable, 48px avatars, 64px rows |
 | UI-10 | P7-2 | 2026-12-14 | PASS | 375/767/768: `scrollWidth === innerWidth` |
 | UI-11 | P7-2 | 2026-12-14 | PASS | 375px: both buttons 44px high and tappable |
-| UI-12 | P7-3 | — | NOT RUN | 767px / 768px boundary toggle |
+| UI-12 | P7-3 | 2026-12-14 | PASS | 767px mobile / 768px desktop switch verified |
 
 ### 5.4 Integration Tests
 
@@ -1076,6 +1076,63 @@ At 768px, the mobile base remains active because P7-2 intentionally adds no `@me
 - Existing components use inline styles. P7-2 was implemented only in `src/styles/global.css` as required by the task plan, using component-specific selectors and `!important` overrides for those inline styles.
 - No business logic, sorting, data structure, component structure, or animation code changed.
 - The P7-1 comment mentioning `@media` is documentation text, not a media query.
+
+### Execution Record — P7-3 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P7-3 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vite 8.4.2 / Chrome DevTools responsive mode |
+| **Files created** | None |
+| **Files modified** | `src/styles/global.css` |
+| **Files deleted** | None |
+
+**Test results linked to this task:**
+
+| Test ID | Result | Notes |
+|---------|--------|-------|
+| UI-09 | PASS | 768px desktop: 48px avatars, 64px rows, readable spacing |
+| UI-10 | PASS | 375/767/768/1024/1440: no horizontal overflow |
+| UI-12 | PASS | 767px mobile / 768px desktop boundary switches correctly |
+
+**Acceptance criteria check** (from docs/03-task-plan.md P7-3):
+
+- [x] `@media (min-width: 768px)` desktop styles added — PASS
+- [x] Avatar expanded from 32px to 48px — PASS
+- [x] Row height expanded to 64px — PASS
+- [x] Desktop spacing and fonts expanded — PASS
+- [x] Controls are side-by-side — PASS
+- [x] Randomize left edge matches leaderboard left edge — PASS
+- [x] Reset right edge matches leaderboard right edge — PASS
+- [x] Mobile base remains unchanged below 768px — PASS
+- [x] Framer Motion interaction remains functional — PASS
+- [x] P8 tasks not executed — PASS
+
+**Browser checks:**
+
+| Viewport | Controls / Leaderboard | Avatar | Row height | Overflow | Overlap |
+|----------|------------------------|--------|------------|----------|---------|
+| 375px | Same mobile layout | 32px | 50px | None | None |
+| 767px | Same mobile layout | 32px | 50px | None | None |
+| 768px | Both 560px, same edges | 48px | 64px | None | None |
+| 1024px | Both 560px, same edges | 48px | 64px | None | None |
+| 1440px | Both 560px, same edges | 48px | 64px | None | None |
+
+**Commands executed:**
+
+```bash
+npm run build
+npx tsc --noEmit
+```
+
+**Notes / deviations:**
+
+- Root cause: the Controls container was 616px wide, while the Leaderboard was capped at 560px. Both were centered, so the Controls extended 28px beyond each Leaderboard edge.
+- Minimal fix: desktop-only Controls container uses `max-width: 560px`, `margin: 0 auto`, and a two-column grid. This aligns the outer button edges with the Leaderboard without changing JSX or business logic.
+- Mobile rules were not modified.
 
 ## 6. Decisions & Deviations
 
