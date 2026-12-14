@@ -87,7 +87,7 @@ This log establishes traceability between three things:
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P4-1** | Build `AnimatedPointsPrototype.tsx`, iterate Hook combos | P1-3 | PASS | 2026-12-14 | `src/prototypes/AnimatedPointsPrototype.tsx` | AN1-T1..T7: ALL PASS | Validated Hook combo: detached MotionValue + useSpring + useEffect sync. Proven correct for all 7 gate tests. |
-| **P4-2** | Delete prototype + empty directory | P4-1 | NOT STARTED | — | — | — | Mandatory cleanup — no prototype artifacts in final codebase |
+| **P4-2** | Delete prototype + empty directory | P4-1 | PASS | 2026-12-14 | `src/prototypes/AnimatedPointsPrototype.tsx` (deleted), `src/prototypes/` (deleted) | — | Mandatory cleanup. Prototype removed after AN1-T1..T7 all validated. Hook combo knowledge preserved in P6-AN-1 for implementation. |
 
 ### Phase 5: Core UI Components
 
