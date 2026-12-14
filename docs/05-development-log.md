@@ -121,7 +121,7 @@ This log establishes traceability between three things:
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | PASS | 2026-12-14 | `docs/05-development-log.md` | AC-1..16: ALL PASS; INT-07 BLOCKED by P8-2 scope | Complete P8-1 re-run passed. P8-2/P8-3 not executed. |
-| **P8-2** | Production build + preview verification | P8-1 | NOT STARTED | — | — | INT-07 | | |
+| **P8-2** | Production build + preview verification | P8-1 | PASS | 2026-12-14 | `docs/05-development-log.md` | INT-07: PASS | `npm run build` succeeded; preview and static resources verified; zero build/browser errors or warnings. |
 | **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | | |
 
 ## 4. Task Execution Record Template
@@ -1020,7 +1020,7 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | INT-04 | P8-1 | 2026-12-14 | PASS | Reset restored exact initial values |
 | INT-05 | P8-1 | 2026-12-14 | PASS | Vitest sort + source review: rank derived, no rank field |
 | INT-06 | P8-1 | 2026-12-14 | PASS | Hard refresh restored initial mock data |
-| INT-07 | P8-2 | — | BLOCKED | P8-2 production build/preview explicitly excluded from this P8-1 run |
+| INT-07 | P8-2 | 2026-12-14 | PASS | Production build + preview served correctly; Randomize/Reset worked; zero console/page errors |
 
 ### Execution Record — P8-1 — 2026-12-14
 
@@ -1205,6 +1205,78 @@ npm test
 - All AC-1 through AC-16 passed actual browser, unit, or source review evidence.
 - INT-07 remains BLOCKED because P8-2 production build/preview was explicitly excluded.
 - P8-2 and P8-3 were not executed.
+
+### Execution Record — P8-2 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P8-2 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vite 8.4.2 / Chrome browser |
+| **Files created** | None |
+| **Files modified** | `docs/05-development-log.md` |
+| **Files deleted** | None |
+
+**Commands executed:**
+
+```bash
+npm run build
+npm run preview -- --host 127.0.0.1
+```
+
+**Build output:**
+
+```text
+tsc -b: PASS
+vite build: PASS
+476 modules transformed
+dist/index.html: 0.45 kB
+dist/assets/index-0uMwYiLy.css: 6.35 kB
+dist/assets/index-CDw7jlXB.js: 296.25 kB
+Build completed in 220ms
+```
+
+**TypeScript / build checks:**
+
+- TypeScript check: PASS — `tsc -b` exited 0
+- Vite production build: PASS — exited 0
+- TypeScript errors: 0
+- Build errors: 0
+- Build warnings: 0
+
+**dist artifact list:**
+
+| File | Size |
+|------|------|
+| `dist/index.html` | 0.45 kB |
+| `dist/assets/index-0uMwYiLy.css` | 6.35 kB |
+| `dist/assets/index-CDw7jlXB.js` | 296.25 kB |
+| `dist/favicon.svg` | 12 kB |
+| `dist/icons.svg` | 8 kB |
+
+**INT-07 preview verification:**
+
+| Check | Result |
+|-------|--------|
+| Preview server | PASS — `http://127.0.0.1:4173/` |
+| Initial leaderboard | PASS — 10 rows, sorted initial values |
+| Randomize | PASS — all 10 row texts changed |
+| Reset | PASS — exact initial 10-row sequence restored |
+| Static resources | PASS — HTML, JS, CSS, favicon returned HTTP 200 |
+| Avatars | PASS — all 10 avatars loaded with naturalWidth 150 |
+| Console errors | PASS — zero errors |
+| Console warnings | PASS — zero warnings |
+| Page errors | PASS — zero page errors |
+
+**P8-2 decision:**
+
+- Status: **PASS**
+- `npm run build` completed with zero errors or warnings.
+- `dist/` contains the expected HTML, JS, CSS, and static SVG assets.
+- Preview served the production build correctly and INT-07 passed.
+- P8-3 was not executed.
 
 ### Execution Record — AC-13 Fix — 2026-12-14
 
