@@ -71,16 +71,16 @@ This log establishes traceability between three things:
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P2-1** | `Player` interface definition | P1-2 | PASS | — | — | — | File: `src/types/player.ts`. Fields: `id`, `displayName`, `points`, `avatar`. **No `rank` field**. |
 | **P2-2** | 10 SVG avatar assets | P1-2 | PASS | — | — | — | Files: `src/assets/avatars/player-01.svg` … `player-10.svg`. |
-P26-12-14 | `src/data/initialPlayers.ts` | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
+| **P2-3** | `initialPlayers.ts` 10-player mock array | P2-1, P2-2 | PASS | 2026-12-14 | `src/data/initialPlayers.ts` | — | File: `src/data/initialPlayers.ts`. 10 Player literals. Stable IDs, diverse points, avatar imports. Export `initialPlayers: Player[]`. |
 
 ### Phase 3: Pure Functions & Logic
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-P26-12-14 | `src/utils/sorting.ts` | — | File: `src/utils/sorting.ts` |
-P26-12-14 | `src/__tests__/sorting.test.ts` | UT-SORT-01..07: NOT RUN | |
-P26-12-14 | `src/utils/pointAdjustment.ts` | — | File: `src/utils/pointAdjustment.ts` |
-P26-12-14 | `src/__tests__/pointAdjustment.test.ts` | UT-RAND-01..05, UT-EDGE-00a/00b/01..07: NOT RUN | Must use Math.random mock, single-player isolation for Part C |
+| **P3-1** | `sortByPoints()` ranking function | P2-1 | PASS | 2026-12-14 | `src/utils/sorting.ts` | — | Pure function. Points descending, then Player.id ascending tiebreaker. `.slice()` returns new array, no `.sort()` mutation. |
+| **P3-2** | `sortByPoints` unit tests (UT-SORT-01..07) | P3-1 | PASS | 2026-12-14 | `src/__tests__/sorting.test.ts` | UT-SORT-01..07: ALL PASS | 7 tests: normal ordering, all ties, empty array, single player, reverse input, pure function verify, mixed same-points. No production code changes. |
+| **P3-3** | `randomizePoints()` delta generator | P2-1 | PASS | 2026-12-14 | `src/utils/pointAdjustment.ts` | — | Pure function. Delta [-500,+500]. 100-attempt retry loop. Fallback: +1 or MAX_SAFE_INTEGER-1. No sort inside. `.map()` for immutability. |
+| **P3-4** | `randomizePoints` unit tests (UT-RAND-01..05 + UT-EDGE-00a..07) | P3-3 | PASS | 2026-12-14 | `src/__tests__/pointAdjustment.test.ts` | UT-RAND-01..05 + UT-EDGE-00a/00b/01..07: ALL PASS | 14 tests. Vi.mock() Math.random for deterministic boundary/retry/fallback coverage. Zero production code changes. |
 
 ### Phase 4: AN-1 Animation Prototype Validation (Gate)
 
@@ -104,9 +104,9 @@ P26-12-14 | `src/__tests__/pointAdjustment.test.ts` | UT-RAND-01..05, UT-EDGE-00
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P6-1** | AN-2: row position animation via `motion.li layout` | P5-6 | NOT STARTED | — | — | AN2-01..03: NOT RUN | |
-| **P6-2** | AN-3: sequential initial entry + re-trigger guard | P6-1 | NOT STARTED | — | — | AN3-01..03: NOT RUN | |
-| **P6-AN-1** | AN-1: replace skeleton `useAnimatedPoints` with proven Hook from P4-1 | P4-1, P4-2, P6-1 | NOT STARTED | — | — | AN1-T1..T7: NOT RUN (full re-verify in real component) | |
+| **P6-1** | AN-2: row position animation via `motion.li layout` | P5-6 | NOT STARTED | — | — | AN2-01..03: NOT RUN | | |
+| **P6-2** | AN-3: sequential initial entry + re-trigger guard | P6-1 | NOT STARTED | — | — | AN3-01..03: NOT RUN | | |
+| **P6-AN-1** | AN-1: replace skeleton `useAnimatedPoints` with proven Hook from P4-1 | P4-1, P4-2, P6-1 | NOT STARTED | — | — | AN1-T1..T7: NOT RUN (full re-verify in real component) |  |
 
 ### Phase 7: Responsive Styles
 
@@ -114,15 +114,15 @@ P26-12-14 | `src/__tests__/pointAdjustment.test.ts` | UT-RAND-01..05, UT-EDGE-00
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P7-1** | Global base CSS | P5-6 | NOT STARTED | — | — | — | Mobile-first |
 | **P7-2** | Responsive strategy: mobile-first base + `@media (min-width: 768px)` | P7-1, P5-6 | NOT STARTED | — | — | — | |
-| **P7-3** | Final responsive polish | P7-2 | NOT STARTED | — | — | UI-08..12: NOT RUN | |
+| **P7-3** | Final responsive polish | P7-2 | NOT STARTED | — | — | UI-08..12: NOT RUN | | |
 
 ### Phase 8: Integration & Verification
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | NOT STARTED | — | — | INT-01..07 + all prior tests re-verified | |
-| **P8-2** | Production build + preview verification | P8-1 | NOT STARTED | — | — | INT-07 | |
-| **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | |
+| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | NOT STARTED | — | — | INT-01..07 + all prior tests re-verified | | |
+| **P8-2** | Production build + preview verification | P8-1 | NOT STARTED | — | — | INT-07 | | |
+| **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | | |
 
 ## 4. Task Execution Record Template
 
