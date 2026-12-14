@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
+import { motion, useTransform } from 'framer-motion';
 import type { Player } from '../types/player';
+import { useAnimatedPoints } from '../hooks/useAnimatedPoints';
 
 interface LeaderboardRowProps {
   player: Player;
@@ -7,6 +8,9 @@ interface LeaderboardRowProps {
 }
 
 export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
+  const animatedPoints = useAnimatedPoints(player.points);
+  const displayPoints = useTransform(animatedPoints, (v: number) => Math.round(v).toLocaleString());
+
   const isTopThree = rank <= 3;
   const rankLabel = rankOrdinal(rank);
 
@@ -29,7 +33,7 @@ export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
         style={avatarStyle}
       />
       <span style={nameStyle}>{player.displayName}</span>
-      <span style={pointsStyle}>{player.points.toLocaleString()}</span>
+      <motion.span style={pointsStyle}>{displayPoints}</motion.span>
     </motion.li>
   );
 }

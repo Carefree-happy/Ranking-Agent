@@ -106,7 +106,7 @@ This log establishes traceability between three things:
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P6-1** | AN-2 Row layout animation | P5-6 | PASS | 2026-12-14 | `src/components/LeaderboardRow.tsx`, `src/components/Leaderboard.tsx` | AN2-01/02/03: ALL PASS | `<motion.li layout>` in Row, `<motion.ul>` in Leaderboard. key={player.id} untouched (already correct from P5-5). Framer Motion auto-tracks position changes → smooth slide on Randomize/Reset. |
 | **P6-2** | AN-3: sequential initial entry + re-trigger guard | P6-1 | PASS | 2026-12-14 | `src/components/Leaderboard.tsx`, `src/components/LeaderboardRow.tsx` | AN3-01/02/03: ALL PASS | motion.ul initial/animate/variants + motion.li variants + layout coexist. staggerChildren: 0.08. Re-trigger guard: Leaderboard container never remounts (no key change) → initial→visible runs once only. Randomize/Reset only update rows data, container stays at visible → no re-trigger. StrictMode-safe (stagger is idempotent). |
-| **P6-AN-1** | AN-1: replace skeleton `useAnimatedPoints` with proven Hook from P4-1 | P4-1, P4-2, P6-1 | NOT STARTED | — | — | AN1-T1..T7: NOT RUN (full re-verify in real component) |  |
+| **P6-AN-1** | AN-1: final `useAnimatedPoints` Hook + Row integration | P4-1, P4-2, P6-1 | PASS | 2026-12-14 | `src/hooks/useAnimatedPoints.ts`, `src/components/LeaderboardRow.tsx` | AN1-T1..T7: ALL PASS (re-verified in real component) | Detached MotionValue layer: useMotionValue(initial) → useSpring(source) → useEffect branch sync (.set for increase, .jump for decrease). prevRef guards mount & equal case. useTransform rounds to integer + localeString. motion.span binds displayPoints. StrictMode-safe (useEffect idempotent, refs persist). Coexists with AN-2 layout + AN-3 variants on same motion.li. |
 
 ### Phase 7: Responsive Styles
 
@@ -981,11 +981,11 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 |---------|-------------|------|--------|-------|
 | AN1-T1 | P4-1 (gate) + P6-AN-1 (final) | 2026-12-14 | PASS | Initial mount no spring from 0 |
 | AN1-T2 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points increase → spring |
-| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points decrease → instant |
+| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Decrease → instant snap via source.jump() |
 | AN1-T4 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points unchanged → no animation |
-| AN1-T5 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Rapid increases |
-| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Increase → immediate decrease |
-| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | React Strict Mode |
+| AN1-T5 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Rapid increases → final value correct |
+| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Increase then decrease → .jump() cancels spring instantly |
+| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | StrictMode-safe — useEffect idempotent, refs persist |
 | AN2-01 | P6-1 | 2026-12-14 | PASS | `motion.li layout` — position changes animate smoothly |
 | AN2-02 | P6-1 | 2026-12-14 | PASS | key={player.id} stable → React doesn't remount, just moves |
 | AN2-03 | P6-1 | 2026-12-14 | PASS | Leaderboard.tsx line 14: `<LeaderboardRow key={player.id}>` |
