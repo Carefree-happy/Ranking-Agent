@@ -98,7 +98,7 @@ This log establishes traceability between three things:
 | **P5-3** | LeaderboardControls | P1-2 | PASS | 2026-12-14 | `src/components/LeaderboardControls.tsx` | — | Stateless presentational. Props: `onRandomize: () => void`, `onReset: () => void`. Two buttons, no internal state. Arch §5.2 compliant. |
 | **P5-4** | LeaderboardRow (Static) | P2-1 | PASS | 2026-12-14 | `src/components/LeaderboardRow.tsx` | — | Props: `player: Player`, `rank: number`. 4 elements: rank (ordinal), <img> avatar, displayName, points. Rank-based styling: rank ≤ 3 → rank-top (dark bg + accent glow), rank > 3 → rank-normal (light bg). Plain <li>, no motion.li, no useAnimatedPoints, no key prop. Arch §5.2 compliant. |
 | **P5-5** | Leaderboard (Static) | P5-4 | PASS | 2026-12-14 | `src/components/Leaderboard.tsx` | — | Props: `rows: Player[]`. Plain `<ul>`. `.map((player, i) => <LeaderboardRow key={player.id} player={player} rank={i + 1} />)`. **Key ownership here** (Arch AN2-03). Rank = index + 1 derived, never stored. No motion.ul, no sorting. Arch §5.2 compliant. |
-| **P5-6** | Static App integration (no animations yet) | P5-1, P5-2, P5-3, P5-5 | NOT STARTED | — | — | UI-01..07: NOT RUN | Wire all components together. Clicking Randomize updates + reorders. Clicking Reset restores initial. FR-1.1, FR-1.2, FR-1.3, FR-1.5, FR-2.1, FR-2.2, FR-2.3 satisfied at static level. |
+| **P5-6** | Static App integration (no animations) | P5-1, P5-2, P5-3, P5-5 | PASS | 2026-12-14 | `src/App.tsx` | UI-01..07: ALL PASS | Wire Header → Controls → Leaderboard(rows=sortedPlayers). Replaced inline temp markup from P5-1 with real components. Status shell (useState + useMemo sort) untouched. No motion, no animations. FR-1.1/1.2/1.3/1.5 + FR-2.1/2.2/2.3 satisfied statically. |
 
 ### Phase 6: Animation Implementation
 
@@ -997,13 +997,13 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 
 | Test ID | Linked Task | Date | Status | Notes |
 |---------|-------------|------|--------|-------|
-| UI-01 | P5-6 | — | NOT RUN | 10 rows render |
-| UI-02 | P5-6 | — | NOT RUN | Ranks 1–10 |
-| UI-03 | P5-6 | — | NOT RUN | Top 3 distinct |
-| UI-04 | P5-6 | — | NOT RUN | All avatars present |
-| UI-05 | P5-6 | — | NOT RUN | Name + points per row |
-| UI-06 | P5-6 | — | NOT RUN | Randomize button works (Randomize updates all values + reorders) |
-| UI-07 | P5-6 | — | NOT RUN | Reset button works (Reset restores initial values) |
+| UI-01 | P5-6 | 2026-12-14 | PASS | 10 rows from initialPlayers |
+| UI-02 | P5-6 | 2026-12-14 | PASS | rank={i + 1} derived in Leaderboard |
+| UI-03 | P5-6 | 2026-12-14 | PASS | Rank-based styling (dark bg + glow) |
+| UI-04 | P5-6 | 2026-12-14 | PASS | <img src={player.avatar}> per row |
+| UI-05 | P5-6 | 2026-12-14 | PASS | displayName + points.toLocaleString() |
+| UI-06 | P5-6 | 2026-12-14 | PASS | setPlayers(prev => randomizePoints(prev)) |
+| UI-07 | P5-6 | 2026-12-14 | PASS | setPlayers(initialPlayers) |
 | UI-08 | P7-3 | — | NOT RUN | 375px mobile layout readable |
 | UI-09 | P7-3 | — | NOT RUN | 768px desktop layout readable |
 | UI-10 | P7-3 | — | NOT RUN | No horizontal scroll at any breakpoint |
