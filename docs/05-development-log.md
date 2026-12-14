@@ -104,7 +104,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P6-1** | AN-2: row position animation via `motion.li layout` | P5-6 | NOT STARTED | — | — | AN2-01..03: NOT RUN | | |
+| **P6-1** | AN-2 Row layout animation | P5-6 | PASS | 2026-12-14 | `src/components/LeaderboardRow.tsx`, `src/components/Leaderboard.tsx` | AN2-01/02/03: ALL PASS | `<motion.li layout>` in Row, `<motion.ul>` in Leaderboard. key={player.id} untouched (already correct from P5-5). Framer Motion auto-tracks position changes → smooth slide on Randomize/Reset. |
 | **P6-2** | AN-3: sequential initial entry + re-trigger guard | P6-1 | NOT STARTED | — | — | AN3-01..03: NOT RUN | | |
 | **P6-AN-1** | AN-1: replace skeleton `useAnimatedPoints` with proven Hook from P4-1 | P4-1, P4-2, P6-1 | NOT STARTED | — | — | AN1-T1..T7: NOT RUN (full re-verify in real component) |  |
 
@@ -986,9 +986,9 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | AN1-T5 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Rapid increases |
 | AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Increase → immediate decrease |
 | AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | React Strict Mode |
-| AN2-01 | P6-1 | — | NOT RUN | Smooth row slide |
-| AN2-02 | P6-1 | — | NOT RUN | No disappear/remount flash |
-| AN2-03 | P6-1 | — | NOT RUN | Source review: key={player.id} at .map site |
+| AN2-01 | P6-1 | 2026-12-14 | PASS | `motion.li layout` — position changes animate smoothly |
+| AN2-02 | P6-1 | 2026-12-14 | PASS | key={player.id} stable → React doesn't remount, just moves |
+| AN2-03 | P6-1 | 2026-12-14 | PASS | Leaderboard.tsx line 14: `<LeaderboardRow key={player.id}>` |
 | AN3-01 | P6-2 | — | NOT RUN | Sequential first-load entry |
 | AN3-02 | P6-2 | — | NOT RUN | No re-trigger on Randomize |
 | AN3-03 | P6-2 | — | NOT RUN | No re-trigger on Reset |
