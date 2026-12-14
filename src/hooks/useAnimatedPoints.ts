@@ -12,9 +12,10 @@ export function useAnimatedPoints(points: number) {
       source.set(points);
     } else if (points < prev) {
       source.jump(points);
+      animated.jump(points);
     }
     prevRef.current = points;
-  }, [points, source]);
+  }, [points, source, animated]);
 
   return animated;
 }

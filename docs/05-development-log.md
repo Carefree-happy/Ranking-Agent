@@ -120,7 +120,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | NOT STARTED | — | — | INT-01..07 + all prior tests re-verified | | |
+| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | FAIL | 2026-12-14 | `docs/05-development-log.md` | AC-1..4, AC-6..12, AC-14..16 PASS; AC-5, AC-13 FAIL | AN-1 decrease path and AN-3 stagger failed actual browser observation. P8-1 cannot PASS. |
 | **P8-2** | Production build + preview verification | P8-1 | NOT STARTED | — | — | INT-07 | | |
 | **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | | |
 
@@ -960,20 +960,20 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | UT-SORT-05 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
 | UT-SORT-06 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
 | UT-SORT-07 | P3-2 | 2026-12-14 | PASS | Vitest: PASS |
-| UT-RAND-01 | P3-4 | — | NOT RUN | |
-| UT-RAND-02 | P3-4 | — | NOT RUN | |
-| UT-RAND-03 | P3-4 | — | NOT RUN | |
-| UT-RAND-04 | P3-4 | — | NOT RUN | |
-| UT-RAND-05 | P3-4 | — | NOT RUN | |
-| UT-EDGE-00a | P3-4 | — | NOT RUN | Lower bound = -500 |
-| UT-EDGE-00b | P3-4 | — | NOT RUN | Upper bound = +500 |
-| UT-EDGE-01 | P3-4 | — | NOT RUN | points=0 retry |
-| UT-EDGE-02 | P3-4 | — | NOT RUN | points=MAX_SAFE_INTEGER retry |
-| UT-EDGE-03 | P3-4 | — | NOT RUN | 100 failures → fallback |
-| UT-EDGE-04 | P3-4 | — | NOT RUN | 99 fail + 100th succeeds |
-| UT-EDGE-05 | P3-4 | — | NOT RUN | MAX fallback |
-| UT-EDGE-06 | P3-4 | — | NOT RUN | points=0 fallback |
-| UT-EDGE-07 | P3-4 | — | NOT RUN | 1000-run stress |
+| UT-RAND-01 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: all 10 values changed |
+| UT-RAND-02 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: all points >= 0 |
+| UT-RAND-03 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: all results safe integers |
+| UT-RAND-04 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: 1000 deltas within [-500,+500] |
+| UT-RAND-05 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: input unchanged |
+| UT-EDGE-00a | P3-4 | 2026-12-14 | PASS | P8-1 re-run: lower bound = -500 |
+| UT-EDGE-00b | P3-4 | 2026-12-14 | PASS | P8-1 re-run: upper bound = +500 |
+| UT-EDGE-01 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: points=0 retry |
+| UT-EDGE-02 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: points=MAX_SAFE_INTEGER retry |
+| UT-EDGE-03 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: 100 failures → fallback |
+| UT-EDGE-04 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: 99 fail + 100th succeeds |
+| UT-EDGE-05 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: MAX fallback |
+| UT-EDGE-06 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: points=0 fallback |
+| UT-EDGE-07 | P3-4 | 2026-12-14 | PASS | P8-1 re-run: 1000-run stress |
 
 ### 5.2 Animation Tests
 
@@ -981,15 +981,15 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 |---------|-------------|------|--------|-------|
 | AN1-T1 | P4-1 (gate) + P6-AN-1 (final) | 2026-12-14 | PASS | Initial mount no spring from 0 |
 | AN1-T2 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points increase → spring |
-| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Decrease → instant snap via source.jump() |
+| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | P8-1 browser re-run: 1200→900 animates downward; at 0/16ms still 1201, then 1185/1125/870/900 |
 | AN1-T4 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points unchanged → no animation |
 | AN1-T5 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Rapid increases → final value correct |
-| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Increase then decrease → .jump() cancels spring instantly |
-| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | StrictMode-safe — useEffect idempotent, refs persist |
+| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | P8-1 browser re-run: rapid increase then decrease remains 1200 at 0/16ms; final 1000 only after 1016ms |
+| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | StrictMode harness has no console errors, but T3/T6 behavior fails; all 7 scenarios not satisfied |
 | AN2-01 | P6-1 | 2026-12-14 | PASS | `motion.li layout` — position changes animate smoothly |
 | AN2-02 | P6-1 | 2026-12-14 | PASS | key={player.id} stable → React doesn't remount, just moves |
 | AN2-03 | P6-1 | 2026-12-14 | PASS | Leaderboard.tsx line 14: `<LeaderboardRow key={player.id}>` |
-| AN3-01 | P6-2 | 2026-12-14 | PASS | container staggerChildren: 0.08 + row hidden→visible (opacity 0→1, y -20→0) |
+| AN3-01 | P6-2 | 2026-12-14 | FAIL | P8-1 hard-refresh observation: all 10 rows share the same opacity/transform at 30/60/90/120/150/180/210/240ms; no stagger |
 | AN3-02 | P6-2 | 2026-12-14 | PASS | Leaderboard stays mounted; initial→visible runs once; only rows data changes |
 | AN3-03 | P6-2 | 2026-12-14 | PASS | Same guard as AN3-02 — container never remounts on Reset |
 
@@ -1006,7 +1006,7 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | UI-07 | P5-6 | 2026-12-14 | PASS | setPlayers(initialPlayers) |
 | UI-08 | P7-2 | 2026-12-14 | PASS | 375px: 10 rows complete, readable, no overlap |
 | UI-09 | P7-3 | 2026-12-14 | PASS | 768px: desktop layout readable, 48px avatars, 64px rows |
-| UI-10 | P7-2 | 2026-12-14 | PASS | 375/767/768: `scrollWidth === innerWidth` |
+| UI-10 | P7-2 | 2026-12-14 | PASS | 375/767/768/1024: no horizontal overflow |
 | UI-11 | P7-2 | 2026-12-14 | PASS | 375px: both buttons 44px high and tappable |
 | UI-12 | P7-3 | 2026-12-14 | PASS | 767px mobile / 768px desktop switch verified |
 
@@ -1014,13 +1014,105 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 
 | Test ID | Linked Task | Date | Status | Notes |
 |---------|-------------|------|--------|-------|
-| INT-01 | P8-1 | — | NOT RUN | First load |
-| INT-02 | P8-1 | — | NOT RUN | Console errors forbidden; warnings recorded |
-| INT-03 | P8-1 | — | NOT RUN | Randomize multiple times |
-| INT-04 | P8-1 | — | NOT RUN | Reset flow |
-| INT-05 | P8-1 | — | NOT RUN | Rank computed, not stored (Vitest + source review) |
-| INT-06 | P8-1 | — | NOT RUN | No persistence on refresh |
-| INT-07 | P8-2 | — | NOT RUN | Production build + preview |
+| INT-01 | P8-1 | 2026-12-14 | PASS | First load: 10 rows, sorted, Top 3 distinct |
+| INT-02 | P8-1 | 2026-12-14 | PASS | Browser console: zero errors, zero page errors |
+| INT-03 | P8-1 | 2026-12-14 | PASS | Five Randomize clicks: all 10 values changed each time |
+| INT-04 | P8-1 | 2026-12-14 | PASS | Reset restored exact initial values |
+| INT-05 | P8-1 | 2026-12-14 | PASS | Vitest sort + source review: rank derived, no rank field |
+| INT-06 | P8-1 | 2026-12-14 | PASS | Hard refresh restored initial mock data |
+| INT-07 | P8-2 | — | BLOCKED | P8-2 production build/preview explicitly excluded from this P8-1 run |
+
+### Execution Record — P8-1 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P8-1 |
+| **Status before** | NOT STARTED |
+| **Status after** | FAIL |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vitest 5.1.2 / Vite 8.4.2 / Chrome browser |
+| **Files created** | None |
+| **Files modified** | `docs/05-development-log.md` |
+| **Files deleted** | None |
+
+**Prerequisite check:**
+
+- [x] P1-1 through P7-3 all recorded as PASS in Section 3 — PASS
+- [x] P6-AN-1, P6-2, P7-3 prerequisites for P8-1 are PASS — PASS
+- [x] No P8-2 or P8-3 task executed — PASS
+
+**Test results linked to this task:**
+
+| Test ID | Result | Notes |
+|---------|--------|-------|
+| AC-1 | PASS | 10 rows, descending points |
+| AC-2 | PASS | Top 3 distinct from rows 4–10 |
+| AC-3 | PASS | Five Randomize clicks changed all 10 values |
+| AC-4 | PASS | Rank derived from sorted points; no stored rank field |
+| AC-5 | FAIL | AN1-T3 and AN1-T6 decrease behavior is animated, not instant |
+| AC-6 | PASS | Same DOM nodes retained and moved to new positions |
+| AC-7 | PASS | Reset restored exact initial values |
+| AC-8 | PASS | 768px / 1024px desktop layout readable |
+| AC-9 | PASS | 375px / 767px mobile layout readable |
+| AC-10 | PASS | Hard refresh restored initial data |
+| AC-11 | PASS | Zero browser console errors and page errors |
+| AC-12 | PASS | 10 avatars loaded with naturalWidth > 0 |
+| AC-13 | FAIL | AN3-01: all 10 rows animate together, no 80ms stagger |
+| AC-14 | PASS | Unit tests and browser randomize checks show non-negative values |
+| AC-15 | PASS | UT-SORT-02/06 tie ordering passed |
+| AC-16 | PASS | `key={player.id}` at Leaderboard map site; Row has no key prop |
+
+**Counts:**
+
+- Acceptance Criteria: 14 PASS / 2 FAIL / 0 BLOCKED
+- Test-plan items executed in this P8-1 run: 49 PASS / 4 FAIL / 1 BLOCKED
+- The 1 BLOCKED item is INT-07 because P8-2 production build/preview was explicitly excluded.
+
+**Failure reproduction:**
+
+1. **AC-5 / AN1-T3**
+   - Start from a player value of 1200.
+   - Set points to 900 in the StrictMode browser harness.
+   - Actual: 0ms = 1201, 16ms = 1201, 50ms = 1185, 100ms = 1125, 300ms = 870, 1000ms = 900.
+   - Expected: 900 shown instantly without downward spring.
+   - Related file: `src/hooks/useAnimatedPoints.ts`.
+
+2. **AC-5 / AN1-T6**
+   - Start from 1200.
+   - Set 1300, then immediately set 1000.
+   - Actual: 0ms / 16ms remain 1200; 1016ms reaches 1000.
+   - Expected: decreased value 1000 shown instantly, with no residual spring.
+   - Related file: `src/hooks/useAnimatedPoints.ts`.
+
+3. **AC-13 / AN3-01**
+   - Hard refresh the page.
+   - Actual: at 30/60/90/120/150/180/210/240ms, all 10 rows have identical opacity and transform.
+   - Expected: rows enter sequentially with approximately 80ms stagger.
+   - Related files: `src/components/Leaderboard.tsx`, `src/components/LeaderboardRow.tsx`.
+
+**Commands executed:**
+
+```bash
+npm test
+```
+
+**Browser checks executed:**
+
+- First-load 10-row sort and Top 3 visual check
+- Five consecutive Randomize clicks
+- Reset and hard-refresh restoration
+- 375px / 767px / 768px / 1024px responsive metrics
+- AN-1 StrictMode harness T1 through T7
+- AN-2 stable-node movement
+- AN-3 initial-entry timing and no retrigger
+- Console and page-error capture
+
+**P8-1 decision:**
+
+- Status: **FAIL**
+- Reason: AC-5 and AC-13 do not satisfy their acceptance criteria in actual browser observation.
+- No business code was modified.
+- P8-2 and P8-3 were not executed.
 
 ### Execution Record — P7-2 — 2026-12-14
 
