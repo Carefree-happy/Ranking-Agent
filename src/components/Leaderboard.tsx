@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import type { Player } from '../types/player';
 import LeaderboardRow from './LeaderboardRow';
 
@@ -7,7 +8,7 @@ interface LeaderboardProps {
 
 export default function Leaderboard({ rows }: LeaderboardProps) {
   return (
-    <ul style={listStyle}>
+    <motion.ul style={listStyle}>
       {rows.map((player, i) => (
         <LeaderboardRow
           key={player.id}
@@ -15,7 +16,7 @@ export default function Leaderboard({ rows }: LeaderboardProps) {
           rank={i + 1}
         />
       ))}
-    </ul>
+    </motion.ul>
   );
 }
 

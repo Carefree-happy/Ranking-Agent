@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import type { Player } from '../types/player';
 
 interface LeaderboardRowProps {
@@ -16,7 +17,7 @@ export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
   const pointsStyle: React.CSSProperties = isTopThree ? pointsTop : pointsNormal;
 
   return (
-    <li style={rowStyle}>
+    <motion.li layout style={rowStyle}>
       <span style={rankStyle}>{rankLabel}</span>
       <img
         src={player.avatar}
@@ -25,7 +26,7 @@ export default function LeaderboardRow({ player, rank }: LeaderboardRowProps) {
       />
       <span style={nameStyle}>{player.displayName}</span>
       <span style={pointsStyle}>{player.points.toLocaleString()}</span>
-    </li>
+    </motion.li>
   );
 }
 
