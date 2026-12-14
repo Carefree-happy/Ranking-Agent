@@ -98,3 +98,198 @@ button:active {
   display: flex;
   flex-direction: column;
 }
+
+/* ============================================================
+   Component Styles — P7-2 Mobile Base
+   ============================================================ */
+
+:root {
+  --avatar-size-mobile: 32px;
+  --row-height-mobile: 48px;
+}
+
+/* App container */
+#root > div {
+  width: 100% !important;
+  max-width: 640px !important;
+  min-height: 100vh !important;
+  margin: 0 auto !important;
+  padding: 24px 12px !important;
+  font-family: var(--font-sans) !important;
+}
+
+/* Header */
+#root > div > header {
+  padding: 12px 0 8px !important;
+  text-align: center !important;
+}
+
+#root > div > header h1 {
+  margin: 0 !important;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* Controls */
+#root > div > div {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  padding: 12px 0 20px !important;
+}
+
+#root > div > div > button {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  padding: 10px 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  transition: transform 0.1s ease, opacity 0.15s ease !important;
+}
+
+#root > div > div > button:first-child {
+  background: #2563eb !important;
+  color: #fff !important;
+}
+
+#root > div > div > button:last-child {
+  background: #e5e7eb !important;
+  color: #374151 !important;
+}
+
+#root > div > div > button:active {
+  transform: translateY(1px) !important;
+}
+
+/* Leaderboard */
+#root > div > ul {
+  width: 100% !important;
+  max-width: 560px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+}
+
+#root > div > ul > li {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: var(--row-height-mobile) !important;
+  gap: 8px !important;
+  margin: 0 0 8px !important;
+  padding: 8px 10px !important;
+  overflow: hidden !important;
+  border-radius: 12px !important;
+  list-style: none !important;
+  font-family: var(--font-sans) !important;
+}
+
+#root > div > ul > li:nth-child(-n+3) {
+  background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%) !important;
+  border: 1px solid #3b82f6 !important;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3) !important;
+}
+
+#root > div > ul > li:nth-child(n+4) {
+  background: #f9fafb !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: none !important;
+}
+
+#root > div > ul > li > span:first-child {
+  flex: 0 0 28px !important;
+  min-width: 28px !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: #6b7280 !important;
+}
+
+#root > div > ul > li:nth-child(-n+3) > span:first-child {
+  flex-basis: 32px !important;
+  min-width: 32px !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #60a5fa !important;
+}
+
+#root > div > ul > li:nth-child(1) > span:first-child {
+  color: var(--color-accent-gold) !important;
+}
+
+#root > div > ul > li:nth-child(2) > span:first-child {
+  color: var(--color-accent-silver) !important;
+}
+
+#root > div > ul > li:nth-child(3) > span:first-child {
+  color: var(--color-accent-bronze) !important;
+}
+
+#root > div > ul > li > img {
+  flex: 0 0 var(--avatar-size-mobile) !important;
+  width: var(--avatar-size-mobile) !important;
+  height: var(--avatar-size-mobile) !important;
+  border: 2px solid #e5e7eb !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+#root > div > ul > li:nth-child(-n+3) > img {
+  border: 2px solid #60a5fa !important;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.4) !important;
+}
+
+#root > div > ul > li:nth-child(1) > img {
+  border-color: var(--color-accent-gold) !important;
+}
+
+#root > div > ul > li:nth-child(2) > img {
+  border-color: var(--color-accent-silver) !important;
+}
+
+#root > div > ul > li:nth-child(3) > img {
+  border-color: var(--color-accent-bronze) !important;
+}
+
+#root > div > ul > li > span:nth-of-type(2) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #374151 !important;
+}
+
+#root > div > ul > li:nth-child(-n+3) > span:nth-of-type(2) {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #f1f5f9 !important;
+}
+
+#root > div > ul > li > span:nth-of-type(3) {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 40% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: #111827 !important;
+}
+
+#root > div > ul > li:nth-child(-n+3) > span:nth-of-type(3) {
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  color: #fbbf24 !important;
+}

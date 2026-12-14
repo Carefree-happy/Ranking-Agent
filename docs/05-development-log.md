@@ -113,7 +113,7 @@ This log establishes traceability between three things:
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P7-1** | Global CSS (dark theme + variables + reset) | P5-6 | PASS | 2026-12-14 | `src/styles/global.css`, `src/main.tsx` (import change) | CSS syntax OK, dark bg readable, no --breakpoint-* vars | global.css: 100 lines. CSS reset (box-sizing, margin/padding, font-smoothing), dark-tech variables (--color-bg/#0d1117, --color-surface/#161b22, --color-text/#e6edf3, --color-accent-gold/#ffd700, --color-accent-silver/#c0c0c0, --color-accent-bronze/#cd7f32). Element base: body/button/list/img/root. NO --breakpoint-* (CSS vars can't be in @media conditions). main.tsx import changed from ./index.css → ./styles/global.css. |
-| **P7-2** | Responsive strategy: mobile-first base + `@media (min-width: 768px)` | P7-1, P5-6 | NOT STARTED | — | — | — | |
+| **P7-2** | Component styles: mobile-first base, no media query | P7-1, P5-6 | PASS | 2026-12-14 | `src/styles/global.css` | UI-08, UI-10, UI-11: PASS | Mobile base applied only. No `@media` query. 768px desktop expansion deferred to P7-3. |
 | **P7-3** | Final responsive polish | P7-2 | NOT STARTED | — | — | UI-08..12: NOT RUN | | |
 
 ### Phase 8: Integration & Verification
@@ -1004,10 +1004,10 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | UI-05 | P5-6 | 2026-12-14 | PASS | displayName + points.toLocaleString() |
 | UI-06 | P5-6 | 2026-12-14 | PASS | setPlayers(prev => randomizePoints(prev)) |
 | UI-07 | P5-6 | 2026-12-14 | PASS | setPlayers(initialPlayers) |
-| UI-08 | P7-3 | — | NOT RUN | 375px mobile layout readable |
+| UI-08 | P7-2 | 2026-12-14 | PASS | 375px: 10 rows complete, readable, no overlap |
 | UI-09 | P7-3 | — | NOT RUN | 768px desktop layout readable |
-| UI-10 | P7-3 | — | NOT RUN | No horizontal scroll at any breakpoint |
-| UI-11 | P7-3 | — | NOT RUN | Mobile control buttons tappable |
+| UI-10 | P7-2 | 2026-12-14 | PASS | 375/767/768: `scrollWidth === innerWidth` |
+| UI-11 | P7-2 | 2026-12-14 | PASS | 375px: both buttons 44px high and tappable |
 | UI-12 | P7-3 | — | NOT RUN | 767px / 768px boundary toggle |
 
 ### 5.4 Integration Tests
@@ -1021,6 +1021,61 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 | INT-05 | P8-1 | — | NOT RUN | Rank computed, not stored (Vitest + source review) |
 | INT-06 | P8-1 | — | NOT RUN | No persistence on refresh |
 | INT-07 | P8-2 | — | NOT RUN | Production build + preview |
+
+### Execution Record — P7-2 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P7-2 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vite 8.4.2 / Chrome DevTools responsive mode |
+| **Files created** | None |
+| **Files modified** | `src/styles/global.css` |
+| **Files deleted** | None |
+
+**Test results linked to this task:**
+
+| Test ID | Result | Notes |
+|---------|--------|-------|
+| UI-08 | PASS | 375px mobile layout: 10 rows complete, readable, no overlap |
+| UI-10 | PASS | 375px / 767px / 768px: `scrollWidth === innerWidth` |
+| UI-11 | PASS | 375px: Randomize and Reset buttons both 44px high |
+
+**Acceptance criteria check** (from docs/03-task-plan.md P7-2):
+
+- [x] Base CSS targets mobile first — PASS
+- [x] Header, list, rows, Top 3, normal rows, controls styled — PASS
+- [x] No `@media` query added — PASS
+- [x] 375px layout readable with no horizontal scroll — PASS
+- [x] No player-information overlap — PASS
+- [x] Buttons remain operable — PASS
+- [x] Framer Motion action still changes points and reorders rows — PASS
+- [x] P7-3 desktop expansion not implemented — PASS
+
+**Commands executed:**
+
+```bash
+npm run build
+npm test
+```
+
+**Browser checks:**
+
+| Viewport | Rows | Avatar | Row height | Horizontal scroll | Overlap |
+|----------|------|--------|------------|-------------------|---------|
+| 375px | 10 | 32px | 50px | None | None |
+| 767px | 10 | 32px | 50px | None | None |
+| 768px | 10 | 32px | 50px | None | None |
+
+At 768px, the mobile base remains active because P7-2 intentionally adds no `@media` query. Desktop expansion remains deferred to P7-3.
+
+**Notes / deviations:**
+
+- Existing components use inline styles. P7-2 was implemented only in `src/styles/global.css` as required by the task plan, using component-specific selectors and `!important` overrides for those inline styles.
+- No business logic, sorting, data structure, component structure, or animation code changed.
+- The P7-1 comment mentioning `@media` is documentation text, not a media query.
 
 ## 6. Decisions & Deviations
 
