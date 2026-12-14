@@ -120,7 +120,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | FAIL | 2026-12-14 | `docs/05-development-log.md` | AC-1..4, AC-6..12, AC-14..16 PASS; AC-5, AC-13 FAIL | AN-1 decrease path and AN-3 stagger failed actual browser observation. P8-1 cannot PASS. |
+| **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | PASS | 2026-12-14 | `docs/05-development-log.md` | AC-1..16: ALL PASS; INT-07 BLOCKED by P8-2 scope | Complete P8-1 re-run passed. P8-2/P8-3 not executed. |
 | **P8-2** | Production build + preview verification | P8-1 | NOT STARTED | — | — | INT-07 | | |
 | **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | | |
 
@@ -981,15 +981,15 @@ Populate this table incrementally as tests are run. Do not pre-fill with PASS.
 |---------|-------------|------|--------|-------|
 | AN1-T1 | P4-1 (gate) + P6-AN-1 (final) | 2026-12-14 | PASS | Initial mount no spring from 0 |
 | AN1-T2 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points increase → spring |
-| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | P8-1 browser re-run: 1200→900 animates downward; at 0/16ms still 1201, then 1185/1125/870/900 |
+| AN1-T3 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Complete P8-1 re-run: 1200→900; 0ms 1201, 16ms 900, 116ms 900 |
 | AN1-T4 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Points unchanged → no animation |
 | AN1-T5 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Rapid increases → final value correct |
-| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | P8-1 browser re-run: rapid increase then decrease remains 1200 at 0/16ms; final 1000 only after 1016ms |
-| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | FAIL | StrictMode harness has no console errors, but T3/T6 behavior fails; all 7 scenarios not satisfied |
+| AN1-T6 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | Complete P8-1 re-run: rapid increase then decrease; 0ms 1201, 16ms 1000, 1016ms 1000 |
+| AN1-T7 | P4-1 + P6-AN-1 | 2026-12-14 | PASS | StrictMode harness: T1-T6 behavior passed; zero console errors |
 | AN2-01 | P6-1 | 2026-12-14 | PASS | `motion.li layout` — position changes animate smoothly |
 | AN2-02 | P6-1 | 2026-12-14 | PASS | key={player.id} stable → React doesn't remount, just moves |
 | AN2-03 | P6-1 | 2026-12-14 | PASS | Leaderboard.tsx line 14: `<LeaderboardRow key={player.id}>` |
-| AN3-01 | P6-2 | 2026-12-14 | FAIL | P8-1 hard-refresh observation: all 10 rows share the same opacity/transform at 30/60/90/120/150/180/210/240ms; no stagger |
+| AN3-01 | P6-2 | 2026-12-14 | PASS | AC-13 fix: two hard-refresh runs showed staggered activation (run 1: 1/1/2/2/3/3/3/4 active rows; run 2: 1/1/2/3/3/3/4/4). No console errors |
 | AN3-02 | P6-2 | 2026-12-14 | PASS | Leaderboard stays mounted; initial→visible runs once; only rows data changes |
 | AN3-03 | P6-2 | 2026-12-14 | PASS | Same guard as AN3-02 — container never remounts on Reset |
 
@@ -1112,6 +1112,147 @@ npm test
 - Status: **FAIL**
 - Reason: AC-5 and AC-13 do not satisfy their acceptance criteria in actual browser observation.
 - No business code was modified.
+- P8-2 and P8-3 were not executed.
+
+### Execution Record — P8-1 Complete Re-run — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P8-1 |
+| **Status before** | FAIL |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vitest 5.1.2 / Vite 8.4.2 / Chrome browser |
+| **Files created** | None |
+| **Files modified** | `docs/05-development-log.md` |
+| **Files deleted** | None |
+
+**Prerequisite check:**
+
+- [x] P1-1 through P7-3 all recorded as PASS — PASS
+- [x] AC-5 fix is present in `src/hooks/useAnimatedPoints.ts` — PASS
+- [x] AC-13 fix is present in `src/components/Leaderboard.tsx` — PASS
+- [x] P8-2 and P8-3 were not executed — PASS
+
+**Acceptance criteria results:**
+
+| AC | Result | Evidence |
+|----|--------|----------|
+| AC-1 | PASS | 10 rows, descending points |
+| AC-2 | PASS | Top 3 distinct from rows 4–10 |
+| AC-3 | PASS | Five Randomize clicks changed all 10 values |
+| AC-4 | PASS | Rank derived from sorted points; no stored rank field |
+| AC-5 | PASS | AN1-T1..T7 all passed in StrictMode browser harness |
+| AC-6 | PASS | Same DOM nodes retained; rank changes moved rows |
+| AC-7 | PASS | Reset restored exact initial values |
+| AC-8 | PASS | 768px / 1024px desktop layout readable |
+| AC-9 | PASS | 375px / 767px mobile layout readable |
+| AC-10 | PASS | Hard refresh restored initial data |
+| AC-11 | PASS | Zero console errors and page errors |
+| AC-12 | PASS | 10 avatars loaded with naturalWidth > 0 |
+| AC-13 | PASS | Two hard-refresh runs showed sequential stagger |
+| AC-14 | PASS | Unit tests and browser checks show non-negative values |
+| AC-15 | PASS | UT-SORT-02/06 tie ordering passed |
+| AC-16 | PASS | `key={player.id}` at Leaderboard map site; Row has no key prop |
+
+**Test-plan execution summary:**
+
+- Unit tests: 21 PASS, plus smoke test PASS
+- Animation tests: 13 PASS
+- UI / responsive tests: 12 PASS
+- Integration tests: INT-01..06 PASS
+- INT-07: BLOCKED — production build/preview belongs to P8-2 and was excluded
+- Test-plan item count: 52 PASS / 1 BLOCKED
+
+**AC-5 re-verification:**
+
+| Test | Result | Actual evidence |
+|------|--------|-----------------|
+| AN1-T1 | PASS | Initial value 1,000 at 0ms and 50ms |
+| AN1-T2 | PASS | 1,000 → 1,200 with spring samples |
+| AN1-T3 | PASS | 1200→900: 0ms 1201, 16ms 900, 116ms 900 |
+| AN1-T4 | PASS | 900→900 remained 900 |
+| AN1-T5 | PASS | Rapid increases ended at 1,200 |
+| AN1-T6 | PASS | Rapid increase then decrease: 0ms 1201, 16ms 1000 |
+| AN1-T7 | PASS | StrictMode: no duplicate behavior or console errors |
+
+**AC-13 re-verification:**
+
+- Hard refresh run 1: sequential row activation observed.
+- Hard refresh run 2: sequential row activation observed again.
+- Randomize and Reset did not replay the entry animation.
+- Console: zero errors.
+
+**UI / responsive evidence:**
+
+| Viewport | Result |
+|----------|--------|
+| 375px | 10 rows, 32px avatar, 50px row, no overflow/overlap, buttons 44px |
+| 767px | Mobile layout active, 32px avatar, 50px row |
+| 768px | Desktop layout active, 48px avatar, 64px row |
+| 1024px | Desktop layout active, no overflow/overlap |
+| 767→768→767→768 | Boundary switched correctly every time |
+
+**Commands executed:**
+
+```bash
+npm test
+```
+
+**P8-1 decision:**
+
+- Status: **PASS**
+- All AC-1 through AC-16 passed actual browser, unit, or source review evidence.
+- INT-07 remains BLOCKED because P8-2 production build/preview was explicitly excluded.
+- P8-2 and P8-3 were not executed.
+
+### Execution Record — AC-13 Fix — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | AC-13 / AN3-01 |
+| **Status before** | FAIL |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vite 8.4.2 / Chrome browser |
+| **Files created** | None |
+| **Files modified** | `src/components/Leaderboard.tsx` |
+| **Files deleted** | None |
+
+**Failure cause:**
+
+- `staggerChildren: 0.08` was placed directly on the `visible` variant.
+- Framer Motion expects stagger configuration under `visible.transition`.
+- The direct property was ignored, so all 10 rows started their child animation together.
+
+**Fix:**
+
+```tsx
+visible: {
+  transition: {
+    staggerChildren: 0.08,
+  },
+},
+```
+
+**Verification:**
+
+| Check | Result |
+|-------|--------|
+| Hard refresh run 1 | PASS — staggered activation across 10 rows |
+| Hard refresh run 2 | PASS — staggered activation repeated |
+| Randomize no entry replay | PASS |
+| Reset no entry replay | PASS |
+| Randomize changes values | PASS — all 10 row texts changed |
+| Reset restores initial values | PASS — exact initial 10-row text sequence restored |
+| Console errors | PASS — zero errors |
+| `npm test` | PASS — 22 tests |
+| `npx tsc --noEmit` | PASS |
+
+**P8-1 scope:**
+
+- AC-13 is PASS.
+- The full P8-1 task remains FAIL until a complete P8-1 re-run is performed.
 - P8-2 and P8-3 were not executed.
 
 ### Execution Record — P7-2 — 2026-12-14

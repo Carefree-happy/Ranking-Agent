@@ -28,7 +28,9 @@ export default function Leaderboard({ rows }: LeaderboardProps) {
 const containerVariants = {
   hidden: {},
   visible: {
-    staggerChildren: 0.08,
+    transition: {
+      staggerChildren: 0.08,
+    },
   },
 };
 
