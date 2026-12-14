@@ -93,7 +93,7 @@ This log establishes traceability between three things:
 
 | Task ID | Objective | Prereqs | Status | Execution Date | Files Changed | Test Results | Notes |
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
-| **P5-1** | App.tsx state shell | P2-1, P2-3, P3-1, P3-3 | NOT STARTED | — | — | — | `useState<Player[]>(initialPlayers)`. Sorted by `sortByPoints(players)` each render (derived, no useState for sorted). Handlers wired. Child components may be stubs. |
+| **P5-1** | App.tsx state shell | P2-1, P2-3, P3-1, P3-3 | PASS | 2026-12-14 | `src/App.tsx` | — | `useState<Player[]>(initialPlayers)`. `useMemo(() => sortByPoints(players), [players])` derived each render. `handleRandomize`: `setPlayers(prev => randomizePoints(prev))`. `handleReset`: `setPlayers(initialPlayers)`. No rank stored. |
 | **P5-2** | LeaderboardHeader | P1-2 | NOT STARTED | — | — | — | Simple page title component. No props other than optional text override. |
 | **P5-3** | LeaderboardControls | P1-2 | NOT STARTED | — | — | — | Randomize + Reset button pair. Accept `onRandomize` + `onReset` props. Stateless presentational. |
 | **P5-4** | LeaderboardRow (static, no animations) | P2-1 | NOT STARTED | — | — | — | Plain `<li>`, no `motion.*` imports. No `useAnimatedPoints` yet. No key prop. Renders rank, avatar, name, points. Rank-based CSS class applied. |
