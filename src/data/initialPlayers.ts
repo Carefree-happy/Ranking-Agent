@@ -10,6 +10,16 @@ import player07 from '../assets/avatars/player-07.svg';
 import player08 from '../assets/avatars/player-08.svg';
 import player09 from '../assets/avatars/player-09.svg';
 import player10 from '../assets/avatars/player-10.svg';
+import player11 from '../assets/avatars/player-01.svg';
+import player12 from '../assets/avatars/player-02.svg';
+import player13 from '../assets/avatars/player-03.svg';
+import player14 from '../assets/avatars/player-04.svg';
+import player15 from '../assets/avatars/player-05.svg';
+import player16 from '../assets/avatars/player-06.svg';
+import player17 from '../assets/avatars/player-07.svg';
+import player18 from '../assets/avatars/player-08.svg';
+import player19 from '../assets/avatars/player-09.svg';
+import player20 from '../assets/avatars/player-10.svg';
 
 export const initialPlayers: Player[] = [
   { id: 'p01', displayName: 'ZeroCool',    points: 9800, avatar: player01 },
@@ -22,4 +32,14 @@ export const initialPlayers: Player[] = [
   { id: 'p08', displayName: 'Morpheus',    points: 1200, avatar: player08 },
   { id: 'p09', displayName: 'Oracle',      points:  600, avatar: player09 },
   { id: 'p10', displayName: 'AgentSmith',  points:  200, avatar: player10 },
+  { id: 'p11', displayName: 'AgentSmith',  points:  200, avatar: player11 },
+  { id: 'p12', displayName: 'AgentSmith',  points:  200, avatar: player12 },
+  { id: 'p13', displayName: 'AgentSmith',  points:  200, avatar: player13 },
+  { id: 'p14', displayName: 'AgentSmith',  points:  200, avatar: player14 },
+  { id: 'p15', displayName: 'AgentSmith',  points:  200, avatar: player15 },
+  { id: 'p16', displayName: 'AgentSmith',  points:  200, avatar: player16 },
+  { id: 'p17', displayName: 'AgentSmith',  points:  200, avatar: player17 },
+  { id: 'p18', displayName: 'AgentSmith',  points:  200, avatar: player18 },
+  { id: 'p19', displayName: 'AgentSmith',  points:  200, avatar: player19 },
+  { id: 'p20', displayName: 'AgentSmith',  points:  200, avatar: player20 },
 ];

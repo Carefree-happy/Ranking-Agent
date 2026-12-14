@@ -203,8 +203,8 @@ button:active {
 }
 
 #root > div > ul > li > span:first-child {
-  flex: 0 0 28px !important;
-  min-width: 28px !important;
+  flex: 0 0 32px !important;
+  min-width: 32px !important;
   text-align: center !important;
   font-size: 13px !important;
   font-weight: 600 !important;
@@ -334,8 +334,8 @@ button:active {
   }
 
   #root > div > ul > li > span:first-child {
-    flex-basis: 36px !important;
-    min-width: 36px !important;
+    flex-basis: 48px !important;
+    min-width: 48px !important;
     font-size: 14px !important;
   }
 
