@@ -122,7 +122,7 @@ This log establishes traceability between three things:
 |---------|-----------|---------|--------|---------------|---------------|--------------|-------|
 | **P8-1** | Full acceptance: AC-1..AC-16 + AN-1/2/3 | P6-AN-1, P6-2, P7-3 | PASS | 2026-12-14 | `docs/05-development-log.md` | AC-1..16: ALL PASS; INT-07 BLOCKED by P8-2 scope | Complete P8-1 re-run passed. P8-2/P8-3 not executed. |
 | **P8-2** | Production build + preview verification | P8-1 | PASS | 2026-12-14 | `docs/05-development-log.md` | INT-07: PASS | `npm run build` succeeded; preview and static resources verified; zero build/browser errors or warnings. |
-| **P8-3** | Final cleanup + documentation review | P8-1 | NOT STARTED | — | — | — | | |
+| **P8-3** | No persistence verification | P8-1 | PASS | 2026-12-14 | `docs/05-development-log.md` | INT-06: PASS | Randomize changed all values; hard refresh restored exact initial mock data; no persistence APIs or storage entries found. |
 
 ## 4. Task Execution Record Template
 
@@ -1205,6 +1205,65 @@ npm test
 - All AC-1 through AC-16 passed actual browser, unit, or source review evidence.
 - INT-07 remains BLOCKED because P8-2 production build/preview was explicitly excluded.
 - P8-2 and P8-3 were not executed.
+
+### Execution Record — P8-3 — 2026-12-14
+
+| Field | Value |
+|-------|-------|
+| **Task ID** | P8-3 |
+| **Status before** | NOT STARTED |
+| **Status after** | PASS |
+| **Date** | 2026-12-14 |
+| **Environment** | Node v22.22.3 / npm 10.9.8 / Vite 8.4.2 / Chrome browser |
+| **Files created** | None |
+| **Files modified** | `docs/05-development-log.md` |
+| **Files deleted** | None |
+
+**Verification evidence:**
+
+| Check | Result |
+|-------|--------|
+| Initial 10-player data | PASS — exact initial names and points recorded |
+| Randomize | PASS — all 10 row texts changed |
+| Hard refresh | PASS — exact initial 10-row sequence restored |
+| localStorage | PASS — zero keys |
+| sessionStorage | PASS — zero keys |
+| Cookies | PASS — empty cookie string |
+| IndexedDB | PASS — zero databases |
+| Cache Storage | PASS — zero cache keys |
+| Persistence API source search | PASS — no matches in `src/` |
+| Backend/network persistence search | PASS — no `fetch`, Axios, XMLHttpRequest, or WebSocket calls in `src/` |
+
+**Initial vs randomized vs refreshed data:**
+
+| Player | Initial | Randomized | After refresh |
+|--------|---------|------------|---------------|
+| ZeroCool | 9,800 | 9,985 | 9,800 |
+| AcidBurn | 7,600 | 7,348 | 7,600 |
+| Phantom | 5,400 | 5,035 | 5,400 |
+| GhostRider | 4,100 | 4,048 | 4,100 |
+| Cipher | 3,200 | 3,072 | 3,200 |
+| Neo | 2,500 | 2,513 | 2,500 |
+| Trinity | 1,800 | 2,159 | 1,800 |
+| Morpheus | 1,200 | 1,432 | 1,200 |
+| Oracle | 600 | 987 | 600 |
+| AgentSmith | 200 | 211 | 200 |
+
+**Code inspection:**
+
+- `src/App.tsx`: `useState<Player[]>(initialPlayers)` initializes state in memory only.
+- `src/App.tsx`: Randomize updates state via `setPlayers(prev => randomizePoints(prev))`.
+- `src/App.tsx`: Reset replaces state with `initialPlayers`.
+- `src/data/initialPlayers.ts`: hard-coded initial Mock array.
+- No persistence API references found in `src/`.
+
+**P8-3 decision:**
+
+- Status: **PASS**
+- Randomize changed all 10 values.
+- Hard refresh restored the exact initial Mock data.
+- No localStorage, sessionStorage, Cookie, IndexedDB, Cache Storage, backend API, or database persistence was found.
+- No business code was modified.
 
 ### Execution Record — P8-2 — 2026-12-14
 
